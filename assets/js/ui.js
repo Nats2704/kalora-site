@@ -4,7 +4,7 @@
 "use strict";
 
 const NAV = [
-  { id: "ringkasan", icon: "layout-dashboard", label: () => L("Ringkasan", "Overview"), title: () => L("Ringkasan operasional", "Operations overview"), sub: () => L(`Fase ${it("pilot")} · 6 kandang mitra aktif`, "Pilot phase · 6 partner houses live") },
+  { id: "ringkasan", icon: "layout-dashboard", label: () => L("Ringkasan", "Overview"), title: () => L("Ringkasan operasional", "Operations overview"), sub: () => L(`Fase ${it("pilot")} dengan 6 kandang mitra aktif`, "Pilot phase, 6 partner houses live") },
   { id: "peta", icon: "map", label: () => L("Peta unit", "Unit map"), sub: () => L("Lokasi kandang mitra, gudang biomassa, dan rute pengiriman", "Partner houses, biomass warehouse and delivery routes") },
   { id: "notifikasi", icon: "bell", label: () => L("Notifikasi", "Alerts"), title: () => L("Pusat notifikasi", "Alert center"), sub: () => L("Peringatan otomatis dan tiket teknisi", "Automatic alerts and technician tickets") },
   { id: "logistik", icon: "truck", label: () => L("Logistik biomassa", "Biomass logistics"), sub: () => L(`Stok gudang, prakiraan ${it("hopper")}, dan jadwal kirim`, "Warehouse stock, hopper forecast and delivery schedule") },
@@ -211,7 +211,7 @@ const chartBands = {
       ctx.fillStyle = fill; ctx.fillRect(x1, a.top, x2 - x1, a.bottom - a.top);
       if (x2 - x1 > 60) { ctx.fillStyle = txt; ctx.font = "600 12px DM Sans, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(label, x1 + 6, a.top + 6); }
     });
-    draw(o.outages || [], c.ups, L("PLN padam · UPS", "Grid outage · UPS"), c.upsTxt);
+    draw(o.outages || [], c.ups, L("PLN padam (UPS)", "Grid outage (UPS)"), c.upsTxt);
     draw(o.cutoffs || [], c.cut, "Auto-cutoff CO", c.cutTxt);
     draw(o.offline || [], c.off, "Offline", c.offTxt);
     ctx.restore();
@@ -322,10 +322,10 @@ const powerCell = (u) => (u.power === "ups"
   ? `<span class="flex items-center gap-1.5">${ic("sun", "w-4 h-4 t-amber")}${L("UPS surya", "Solar UPS")} <span class="tnum text-faint">${Math.round(u.battery)}%</span></span>`
   : `<span class="flex items-center gap-1.5">${ic("plug-zap", "w-4 h-4 text-faint")}${L("PLN normal", "Grid normal")}</span>`);
 function emptyState(icon, text) { return `<div class="py-10 text-center text-[14px] text-faint">${ic(icon, "w-7 h-7 mx-auto mb-2 opacity-60")}${text}</div>`; }
-/** Deretan angka dalam satu bingkai dengan garis pemisah tipis, pengganti banyak kotak kecil. */
+/** Deretan angka ringkasan. */
 function statGrid(items, cols = "grid-cols-2 xl:grid-cols-4") {
-  return `<div class="stat-grid grid ${cols} gap-px bg-line border border-line rounded-2xl overflow-hidden">${items.map((s) => `
-    <${s.href ? `a href="${s.href}"` : "div"} class="bg-surface p-4 sm:px-5 ${s.href ? "hover:bg-muted transition-colors" : ""}">
+  return `<div class="stat-grid grid ${cols} gap-y-2">${items.map((s) => `
+    <${s.href ? `a href="${s.href}"` : "div"} class="p-4 sm:px-5 ${s.href ? "hover:bg-muted transition-colors" : ""}">
       <div class="ttl flex items-center gap-2 text-[14px] font-semibold text-soft">${s.icon ? ic(s.icon, `w-[18px] h-[18px] ${s.iconTone || "text-faint"}`) : ""}${s.label}</div>
       <div class="mt-1.5 text-[26px] leading-tight font-bold tracking-tight tnum ${s.tone || ""}">${s.value}</div>
       ${s.sub ? `<div class="mt-1 text-[13.5px] text-faint">${s.sub}</div>` : ""}
@@ -346,8 +346,8 @@ function openUnit(id, tab = "ringkas") {
         <div class="flex items-start gap-3">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap"><h2 class="text-[20px] font-bold">${u.id}</h2><span data-d="status"></span></div>
-            <div class="text-[14.5px] text-body">${u.mitra} · ${u.kota}</div>
-            <div class="text-[13.5px] text-faint mt-0.5">${L("Peternak", "Farmer")} ${u.peternak} · ${L("anak kandang", "farmhand")} ${u.anak} · ${num(u.pop)} ${L("ekor", "birds")} · ${L("mulai", "started")} ${startLabel(u)}</div>
+            <div class="text-[14.5px] text-body">${u.mitra}, ${u.kota}</div>
+            <div class="text-[13.5px] text-faint mt-0.5">${L("Peternak", "Farmer")} ${u.peternak}, ${L("anak kandang", "farmhand")} ${u.anak}, ${num(u.pop)} ${L("ekor", "birds")}, ${L("mulai", "started")} ${startLabel(u)}</div>
           </div>
           <button class="icon-btn -mr-2" data-drawer-close aria-label="${L("Tutup", "Close")}">${ic("x", "w-5 h-5")}</button>
         </div>
@@ -401,9 +401,9 @@ function drawerMetrics(u) {
       { label: L("Suhu ruang DOC", "Brooding temp"), value: v(`${dec(u.temp)} ${unitTxt("°C")}`), sub: `${L("Ideal", "Ideal")} ${b.idealMin}–${b.idealMax} °C` },
       { label: L("Gas CO", "CO level"), value: v(`${dec(u.co)} ${unitTxt("ppm")}`), sub: `${it("Cutoff")} ≥ ${S.settings.coCutoff} ppm`, tone: u.co >= S.settings.coWarn ? "t-orange" : "" },
       { label: L("Umur DOC", "Chick age"), value: `${L("Hari", "Day")} ${ageAt(u, S.now)}`, sub: `${num(u.pop)} ${L("ekor", "birds")}` },
-      { label: L("Sumber daya", "Power source"), value: u.power === "ups" ? "UPS" : "PLN", sub: `${L("Baterai", "Battery")} ${Math.round(u.battery)}%${u.power === "ups" ? ` · ±${dec(batteryHours(u), 1)} ${L("jam", "h")}` : ""}`, tone: u.power === "ups" ? "t-yellow" : "" },
-      { label: it("Hopper"), value: `${Math.round(u.hopper)}%`, sub: `${dec((u.hopper / 100) * u.cap, 0)} / ${u.cap} kg · ±${dec(hoursLeft(u), 0)} ${L("jam", "h")}`, tone: u.hopper < S.settings.hopperWarn ? "t-orange" : "" },
-      { label: L("Pemanas", "Heater"), value: u.burner === "on" ? L("Menyala", "On") : u.burner === "cutoff" ? "Cutoff" : L("Mati", "Off"), sub: `${it("Blower")} ${Math.round(u.blower)}% · ${u.mode === "otomatis" ? L("otomatis", "automatic") : "manual"}`, tone: u.burner === "on" ? "t-green" : "t-red" },
+      { label: L("Sumber daya", "Power source"), value: u.power === "ups" ? "UPS" : "PLN", sub: `${L("Baterai", "Battery")} ${Math.round(u.battery)}%${u.power === "ups" ? `, ±${dec(batteryHours(u), 1)} ${L("jam", "h")}` : ""}`, tone: u.power === "ups" ? "t-yellow" : "" },
+      { label: it("Hopper"), value: `${Math.round(u.hopper)}%`, sub: `${dec((u.hopper / 100) * u.cap, 0)} / ${u.cap} kg, ±${dec(hoursLeft(u), 0)} ${L("jam", "h")}`, tone: u.hopper < S.settings.hopperWarn ? "t-orange" : "" },
+      { label: L("Pemanas", "Heater"), value: u.burner === "on" ? L("Menyala", "On") : u.burner === "cutoff" ? "Cutoff" : L("Mati", "Off"), sub: `${it("Blower")} ${Math.round(u.blower)}%, ${u.mode === "otomatis" ? L("otomatis", "automatic") : "manual"}`, tone: u.burner === "on" ? "t-green" : "t-red" },
     ], "grid-cols-2 sm:grid-cols-3")}`;
 }
 const legendDot = (cls, text) => `<span class="flex items-center gap-1.5"><span class="${cls}"></span>${text}</span>`;
@@ -454,15 +454,15 @@ function renderDrawerBody() {
   } else if (drawer.tab === "perangkat") {
     const rows = [
       [L("Kontroler", "Controller"), L("ESP32-S3 dengan modul relai dan driver blower", "ESP32-S3 with relay module and blower driver")],
-      [it("Firmware"), `${u.fw} (${L("terbaru", "latest")} v1.3.2)`], [L("Konektivitas", "Connectivity"), `${u.net} · RSSI ${u.rssi} dBm`],
-      [L("Protokol", "Protocol"), `MQTT (TLS) · kalora/${u.id.toLowerCase()}/telemetry`], [L("Interval kirim data", "Report interval"), L("60 detik", "60 seconds")],
+      [it("Firmware"), `${u.fw} (${L("terbaru", "latest")} v1.3.2)`], [L("Konektivitas", "Connectivity"), `${u.net}, RSSI ${u.rssi} dBm`],
+      [L("Protokol", "Protocol"), `MQTT (TLS), kalora/${u.id.toLowerCase()}/telemetry`], [L("Interval kirim data", "Report interval"), L("60 detik", "60 seconds")],
       [L("Terakhir terlihat", "Last seen"), `${hhmm(u.lastSeen)} WIB (${u.online ? it("online") : it("offline")})`],
       [L("Sensor suhu", "Temperature sensor"), L("DS18B20 tahan air ×2 di zona DOC", "Waterproof DS18B20 ×2 in the brooding zone")],
       [L("Sensor gas CO", "CO sensor"), L("Modul elektrokimia, kalibrasi tiap 7 hari", "Electrochemical module, calibrated every 7 days")],
       [L(`Sensor ${it("hopper")}`, "Hopper sensor"), L("Ultrasonik untuk level bahan bakar", "Ultrasonic fuel level")],
       [L("Cadangan daya", "Backup power"), L("UPS LiFePO4 dan panel surya", "LiFePO4 UPS and solar panel")],
       ["Uptime", L(`${u.uptimeH} jam sejak dipasang`, `${u.uptimeH} h since install`)],
-      [L(`Kapasitas ${it("hopper")}`, "Hopper capacity"), `${u.cap} kg · ±${dec(u.kgph)} kg/${L("jam", "h")}`],
+      [L(`Kapasitas ${it("hopper")}`, "Hopper capacity"), `${u.cap} kg, ±${dec(u.kgph)} kg/${L("jam", "h")}`],
     ];
     body.innerHTML = `<p class="text-[13.5px] text-faint">${L("Spesifikasi ini contoh untuk demo. Sesuaikan dengan rancangan teknis di proposal.", "These specs are examples for the demo. Match them to the technical design in the proposal.")}</p>
       <dl class="mt-2 divide-y divide-line">${rows.map(([k, v]) => `<div class="grid grid-cols-[150px_1fr] gap-3 py-2.5 text-[14px]"><dt class="text-faint">${k}</dt><dd class="font-medium text-body">${v}</dd></div>`).join("")}</dl>
@@ -515,7 +515,7 @@ function openTicketModal(unitId) {
     onMount: (el) => $("[data-ok]", el).addEventListener("click", () => {
       const reason = TICKET_REASONS[+$("[data-f=reason]", el).value];
       const tk = createTicket(u, reason, "ops", $("[data-f=tech]", el).value);
-      if ($("[data-f=wa]", el).checked) sendBot(u.id, () => L(`🧰 *KUNJUNGAN TEKNISI · ${u.id}*\nTeknisi *${tk.tech}* dijadwalkan datang untuk ${reason().toLowerCase()}.\nPerkiraan tiba ${hhmm(tk.eta)} WIB.`, `🧰 *TECHNICIAN VISIT · ${u.id}*\nTechnician *${tk.tech}* is booked for: ${reason().toLowerCase()}.\nExpected at ${hhmm(tk.eta)} WIB.`), S.now, "kunjungan_teknisi");
+      if ($("[data-f=wa]", el).checked) sendBot(u.id, () => L(`🧰 *KUNJUNGAN TEKNISI, ${u.id}*\nTeknisi *${tk.tech}* dijadwalkan datang untuk ${reason().toLowerCase()}.\nPerkiraan tiba ${hhmm(tk.eta)} WIB.`, `🧰 *TECHNICIAN VISIT, ${u.id}*\nTechnician *${tk.tech}* is booked for: ${reason().toLowerCase()}.\nExpected at ${hhmm(tk.eta)} WIB.`), S.now, "kunjungan_teknisi");
       closeModal(); toast(L(`Tiket ${tk.id} dibuat, ${tk.tech} ditugaskan ke ${u.id}`, `Ticket ${tk.id} created, ${tk.tech} assigned to ${u.id}`), { icon: "wrench", action: () => go("#/notifikasi"), actionLabel: L("Lihat tiket", "View ticket") });
       emit("change");
     }),
@@ -523,7 +523,7 @@ function openTicketModal(unitId) {
 }
 
 function openDeliveryModal(unitId) {
-  const opts = S.units.map((u) => `<option value="${u.id}" ${u.id === unitId ? "selected" : ""}>${u.id} · ${u.mitra} (${Math.round(u.hopper)}%)</option>`).join("");
+  const opts = S.units.map((u) => `<option value="${u.id}" ${u.id === unitId ? "selected" : ""}>${u.id}, ${u.mitra} (${Math.round(u.hopper)}%)</option>`).join("");
   openModal({
     title: L("Jadwalkan pengiriman biomassa", "Schedule a biomass delivery"),
     body: `<div class="grid grid-cols-2 gap-4">
@@ -564,7 +564,7 @@ function openDeliveryModal(unitId) {
 }
 
 function openScenarioModal() {
-  const opts = S.units.map((u) => `<option value="${u.id}">${u.id} · ${u.mitra}</option>`).join("");
+  const opts = S.units.map((u) => `<option value="${u.id}">${u.id}, ${u.mitra}</option>`).join("");
   openModal({
     title: `${ic("flask-conical", "w-5 h-5 inline -mt-1 mr-1 text-heat-600")}${L("Skenario demo", "Demo scenarios")}`,
     width: "max-w-2xl",
@@ -584,7 +584,7 @@ function openScenarioModal() {
           const act = s.active(u);
           return `<div class="py-3.5 flex items-start gap-3">
             <span class="w-10 h-10 rounded-xl grid place-items-center flex-none ${act ? "bg-heat-600 text-white" : "bg-muted text-body"}">${ic(s.icon, "w-5 h-5")}</span>
-            <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><b class="text-[15px]">${s.title()}</b>${act ? `<span class="chip tone-orange">${L("Aktif", "Active")}</span>` : ""}</div>
+            <div class="flex-1 min-w-0"><div class="flex items-center gap-2"><b data-title class="text-[15px]">${s.title()}</b>${act ? `<span class="chip tone-orange">${L("Aktif", "Active")}</span>` : ""}</div>
               <p class="text-[13.5px] text-soft mt-0.5">${s.desc()}</p></div>
             <button class="btn ${act ? "btn-outline" : "btn-heat"} btn-sm flex-none" data-sc="${k}" data-mode="${act ? "undo" : "run"}">${act ? s.undoLabel() : L("Picu", "Trigger")}</button></div>`;
         }).join("");
@@ -626,7 +626,7 @@ function openGuide() {
       <ol class="mt-4 divide-y divide-line">${steps.map(([i, t, d, target], n) => `
         <li><button class="w-full text-left py-3 flex gap-3 hover:bg-muted rounded-lg px-2 -mx-2" data-go="${target}">
           <span class="w-8 h-8 rounded-full bg-muted text-brand grid place-items-center flex-none text-[14px] font-bold">${n + 1}</span>
-          <span class="min-w-0"><span class="flex items-center gap-2 text-[15px] font-semibold">${ic(i, "w-4 h-4 text-faint")}${t}</span><span class="block text-[14px] text-soft mt-0.5 leading-snug">${d}</span></span></button></li>`).join("")}</ol>
+          <span class="min-w-0"><span data-title class="flex items-center gap-2 text-[15px] font-semibold">${ic(i, "w-4 h-4 text-faint")}${t}</span><span class="block text-[14px] text-soft mt-0.5 leading-snug">${d}</span></span></button></li>`).join("")}</ol>
       <p class="mt-3 text-[13.5px] text-faint">${L("Tombol ID/EN dan ikon bulan di bagian atas mengganti bahasa dan mode malam.", "The ID/EN switch and the moon icon at the top change language and dark mode.")}</p>`,
     footer: `<button class="btn btn-primary" data-close>${L("Mulai jelajahi", "Start exploring")}</button>`,
     onMount: (el) => el.addEventListener("click", (e) => {
@@ -644,7 +644,7 @@ function renderBellPop() {
     <div class="max-h-[400px] overflow-y-auto divide-y divide-line">${list.map((a) => `
       <button class="w-full text-left px-4 py-3 flex gap-3 hover:bg-muted ${a.read ? "" : "soft-green"}" data-alert="${a.id}">
         <span class="mt-1.5 w-2 h-2 rounded-full flex-none ${SEV[a.sev].dot}"></span>
-        <span class="min-w-0"><span class="block text-[14px] font-semibold text-ink leading-snug">${tx(a.title)}</span><span class="block text-[13px] text-faint mt-0.5">${dayWord(a.t)}, ${hhmm(a.t)} WIB${a.waSent ? ` · ${L("WA terkirim", "WhatsApp sent")}` : ""}</span></span>
+        <span class="min-w-0"><span data-title class="block text-[14px] font-semibold text-ink leading-snug">${tx(a.title)}</span><span class="block text-[13px] text-faint mt-0.5">${dayWord(a.t)}, ${hhmm(a.t)} WIB${a.waSent ? `, ${L("WA terkirim", "WhatsApp sent")}` : ""}</span></span>
       </button>`).join("") || emptyState("bell-off", L("Belum ada notifikasi", "No alerts yet"))}</div>
     <a href="#/notifikasi" class="block text-center text-[14px] font-semibold text-brand py-2.5 border-t border-line hover:bg-muted">${L("Lihat semua notifikasi", "See all alerts")}</a>`;
 }

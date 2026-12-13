@@ -5,9 +5,11 @@
  */
 (function () {
   const SELECTOR = [
-    "h1", "h2", "h3", "h4", "summary", "legend",
-    ".h-sec", ".th", ".label", ".eyebrow", ".ttl",
-    ".nav-item > span.flex-1", "[data-tab]", "[data-d=tabs] button",
+    "h1", "h2", "h3", "h4", "h5", "h6", "summary", "legend", "th",
+    ".h-sec", ".label", ".eyebrow", ".ttl", ".chip", "[data-title]",
+    "label:has(input[type=checkbox])", ".btn", ".seg button",
+    "button[data-action]", "button[data-t=go]",
+    ".nav-item > span.flex-1", "[data-tab]",
   ].join(",");
 
   // Satuan dan simbol yang harus tetap huruf kecil.
@@ -25,7 +27,7 @@
     return lead + rest.charAt(0).toLocaleUpperCase() + rest.slice(1);
   }
 
-  const titleCase = (s) => s.split(/(\s+|\/|–|—)/).map((p) => (/^(\s+|\/|–|—)$/.test(p) ? p : titleWord(p))).join("");
+  const titleCase = (s) => s.replace(/[^\s/\u2013\u2014-]+/gu, titleWord);
 
   function fix(el) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -37,7 +39,7 @@
 
   function scan(root) {
     if (root.nodeType !== 1) root = root.parentElement;
-    if (!root) return;
+    if (!root || root.closest("svg, .info-pop")) return;
     if (root.matches && root.matches(SELECTOR)) fix(root);
     root.querySelectorAll && root.querySelectorAll(SELECTOR).forEach(fix);
     const host = root.closest && root.closest(SELECTOR);

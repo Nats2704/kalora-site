@@ -1,5 +1,5 @@
 /* =========================================================================
-   KALORA · DEMO INTERAKTIF
+   KALORA – DEMO INTERAKTIF
    core.js : utilitas, bahasa (ID/EN), data contoh, simulasi, peringatan, bot WA
    Semua angka adalah SIMULASI untuk ilustrasi konsep (rencana pilot ESP32 + IoT).
    ========================================================================= */
@@ -242,57 +242,57 @@ const WA = {
     `👋 *MENU KALORA BOT*\nBalas salah satu kata ini:\n• *STATUS* kondisi kandang sekarang\n• *SUHU* suhu dan tren 3 jam\n• *HOPPER* sisa bahan bakar\n• *ISI* konfirmasi ${iw("hopper")} sudah diisi\n• *LAPOR* ringkasan harian\n• *TAGIHAN* status tagihan siklus\n• *BANTU* minta bantuan teknisi`,
     `👋 *KALORA BOT MENU*\nReply with one of these words:\n• *STATUS* current house conditions\n• *SUHU* temperature and 3-hour trend\n• *HOPPER* fuel left\n• *ISI* confirm the hopper was refilled\n• *LAPOR* daily summary\n• *TAGIHAN* cycle invoice status\n• *BANTU* ask for a technician`),
   status: (u) => { const b = bandNow(u); return L(
-    `📊 *STATUS ${u.id} · ${hhmm(S.now)} WIB*\n• Umur DOC: hari ke-${ageAt(u, S.now)} (${num(u.pop)} ekor)\n• Suhu ruang DOC: ${dec(u.temp)} °C, ideal ${b.idealMin}–${b.idealMax} °C (${tempWord(u)})\n• Kadar CO: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "aman" : "waspada"})\n• Listrik: ${powerText(u)}\n• Pemanas: ${burnerText(u)}\n• Sisa ${iw("hopper")}: ${Math.round(u.hopper)}% (±${dec(hoursLeft(u), 0)} jam)`,
-    `📊 *STATUS ${u.id} · ${hhmm(S.now)} WIB*\n• Chick age: day ${ageAt(u, S.now)} (${num(u.pop)} birds)\n• Brooding temperature: ${dec(u.temp)} °C, ideal ${b.idealMin}–${b.idealMax} °C (${tempWord(u)})\n• CO level: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "safe" : "caution"})\n• Power: ${powerText(u)}\n• Heater: ${burnerText(u)}\n• Hopper: ${Math.round(u.hopper)}% (about ${dec(hoursLeft(u), 0)} h left)`); },
+    `📊 *STATUS ${u.id} – ${hhmm(S.now)} WIB*\n• Umur DOC: hari ke-${ageAt(u, S.now)} (${num(u.pop)} ekor)\n• Suhu ruang DOC: ${dec(u.temp)} °C, ideal ${b.idealMin}–${b.idealMax} °C (${tempWord(u)})\n• Kadar CO: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "aman" : "waspada"})\n• Listrik: ${powerText(u)}\n• Pemanas: ${burnerText(u)}\n• Sisa ${iw("hopper")}: ${Math.round(u.hopper)}% (±${dec(hoursLeft(u), 0)} jam)`,
+    `📊 *STATUS ${u.id} – ${hhmm(S.now)} WIB*\n• Chick age: day ${ageAt(u, S.now)} (${num(u.pop)} birds)\n• Brooding temperature: ${dec(u.temp)} °C, ideal ${b.idealMin}–${b.idealMax} °C (${tempWord(u)})\n• CO level: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "safe" : "caution"})\n• Power: ${powerText(u)}\n• Heater: ${burnerText(u)}\n• Hopper: ${Math.round(u.hopper)}% (about ${dec(hoursLeft(u), 0)} h left)`); },
   suhu: (u) => {
     const h = u.history.filter((p) => p.t >= S.now - 180 && !p.offline);
     const mn = Math.min(...h.map((p) => p.temp), u.temp), mx = Math.max(...h.map((p) => p.temp), u.temp);
     const b = bandNow(u);
     return L(
-      `🌡️ *SUHU RUANG DOC · ${u.id}*\nSekarang: *${dec(u.temp)} °C*\n3 jam terakhir: ${dec(mn)}–${dec(mx)} °C\nRentang ideal hari ke-${ageAt(u, S.now)}: ${b.idealMin}–${b.idealMax} °C\nBatas aman: ${b.safeMin}–${b.safeMax} °C`,
-      `🌡️ *BROODING TEMPERATURE · ${u.id}*\nNow: *${dec(u.temp)} °C*\nLast 3 hours: ${dec(mn)}–${dec(mx)} °C\nIdeal range for day ${ageAt(u, S.now)}: ${b.idealMin}–${b.idealMax} °C\nSafe limits: ${b.safeMin}–${b.safeMax} °C`);
+      `🌡️ *SUHU RUANG DOC – ${u.id}*\nSekarang: *${dec(u.temp)} °C*\n3 jam terakhir: ${dec(mn)}–${dec(mx)} °C\nRentang ideal hari ke-${ageAt(u, S.now)}: ${b.idealMin}–${b.idealMax} °C\nBatas aman: ${b.safeMin}–${b.safeMax} °C`,
+      `🌡️ *BROODING TEMPERATURE – ${u.id}*\nNow: *${dec(u.temp)} °C*\nLast 3 hours: ${dec(mn)}–${dec(mx)} °C\nIdeal range for day ${ageAt(u, S.now)}: ${b.idealMin}–${b.idealMax} °C\nSafe limits: ${b.safeMin}–${b.safeMax} °C`);
   },
   hopper: (u) => L(
-    `🪵 *SISA ${iw("HOPPER")} · ${u.id}*\n${Math.round(u.hopper)}% dari ${u.cap} kg, cukup ±${dec(hoursLeft(u), 0)} jam lagi.\n${u.hopper < S.settings.hopperWarn ? "Mohon segera isi ulang, lalu balas *ISI*." : "Stok masih cukup."}`,
-    `🪵 *HOPPER LEVEL · ${u.id}*\n${Math.round(u.hopper)}% of ${u.cap} kg, enough for about ${dec(hoursLeft(u), 0)} more hours.\n${u.hopper < S.settings.hopperWarn ? "Please refill soon, then reply *ISI*." : "Fuel level is fine."}`),
+    `🪵 *SISA ${iw("HOPPER")} – ${u.id}*\n${Math.round(u.hopper)}% dari ${u.cap} kg, cukup ±${dec(hoursLeft(u), 0)} jam lagi.\n${u.hopper < S.settings.hopperWarn ? "Mohon segera isi ulang, lalu balas *ISI*." : "Stok masih cukup."}`,
+    `🪵 *HOPPER LEVEL – ${u.id}*\n${Math.round(u.hopper)}% of ${u.cap} kg, enough for about ${dec(hoursLeft(u), 0)} more hours.\n${u.hopper < S.settings.hopperWarn ? "Please refill soon, then reply *ISI*." : "Fuel level is fine."}`),
   laporan: (u) => {
     const h = u.history.filter((p) => p.t >= S.now - 720 && !p.offline);
     const avg = h.length ? h.reduce((a, p) => a + p.temp, 0) / h.length : u.temp;
     const b = bandNow(u);
     return L(
-      `☀️ *LAPORAN KALORA · DOC HARI ${ageAt(u, S.now)}*\n• Suhu rata-rata 12 jam: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• Kadar CO ruang DOC: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "aman, tanpa asap" : "waspada"})\n• Listrik: ${u.power === "pln" ? "PLN normal" : "mode UPS"}\n• Sisa ${iw("hopper")} biomassa: ${Math.round(u.hopper)}%`,
-      `☀️ *KALORA REPORT · CHICK DAY ${ageAt(u, S.now)}*\n• 12-hour average temperature: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• CO in the brooding area: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "safe, no smoke" : "caution"})\n• Power: ${u.power === "pln" ? "grid normal" : "UPS mode"}\n• Biomass hopper: ${Math.round(u.hopper)}%`);
+      `☀️ *LAPORAN KALORA – DOC HARI ${ageAt(u, S.now)}*\n• Suhu rata-rata 12 jam: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• Kadar CO ruang DOC: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "aman, tanpa asap" : "waspada"})\n• Listrik: ${u.power === "pln" ? "PLN normal" : "mode UPS"}\n• Sisa ${iw("hopper")} biomassa: ${Math.round(u.hopper)}%`,
+      `☀️ *KALORA REPORT – CHICK DAY ${ageAt(u, S.now)}*\n• 12-hour average temperature: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• CO in the brooding area: ${dec(u.co)} ppm (${u.co < S.settings.coWarn ? "safe, no smoke" : "caution"})\n• Power: ${u.power === "pln" ? "grid normal" : "UPS mode"}\n• Biomass hopper: ${Math.round(u.hopper)}%`);
   },
   dayaPadam: (u) => L(
-    `⚡ *INFO DAYA · KANDANG ${u.kandang} (${u.id})*\nListrik PLN PADAM pukul ${hhmm(S.now)} WIB.\n\n✅ UPS baterai LiFePO4 dan panel surya OTOMATIS AKTIF.\n• Suhu ruang DOC: ${dec(u.temp)} °C (${tempWord(u)})\n• Sisa baterai: ${Math.round(u.battery)}%, tahan ±${dec(batteryHours(u), 0)} jam\n\nTidak perlu tindakan manual. Mesin tetap menjaga suhu kandang.`,
-    `⚡ *POWER UPDATE · HOUSE ${u.kandang} (${u.id})*\nGrid power went OFF at ${hhmm(S.now)} WIB.\n\n✅ LiFePO4 UPS and solar panel took over AUTOMATICALLY.\n• Brooding temperature: ${dec(u.temp)} °C (${tempWord(u)})\n• Battery: ${Math.round(u.battery)}%, about ${dec(batteryHours(u), 0)} h of backup\n\nNo action needed. The heater keeps the house warm.`),
+    `⚡ *INFO DAYA – KANDANG ${u.kandang} (${u.id})*\nListrik PLN PADAM pukul ${hhmm(S.now)} WIB.\n\n✅ UPS baterai LiFePO4 dan panel surya OTOMATIS AKTIF.\n• Suhu ruang DOC: ${dec(u.temp)} °C (${tempWord(u)})\n• Sisa baterai: ${Math.round(u.battery)}%, tahan ±${dec(batteryHours(u), 0)} jam\n\nTidak perlu tindakan manual. Mesin tetap menjaga suhu kandang.`,
+    `⚡ *POWER UPDATE – HOUSE ${u.kandang} (${u.id})*\nGrid power went OFF at ${hhmm(S.now)} WIB.\n\n✅ LiFePO4 UPS and solar panel took over AUTOMATICALLY.\n• Brooding temperature: ${dec(u.temp)} °C (${tempWord(u)})\n• Battery: ${Math.round(u.battery)}%, about ${dec(batteryHours(u), 0)} h of backup\n\nNo action needed. The heater keeps the house warm.`),
   dayaNormal: (u) => L(
-    `✅ *PLN KEMBALI NORMAL · ${u.id}*\nListrik PLN kembali pukul ${hhmm(S.now)} WIB. UPS kembali siaga dan baterai diisi ulang (${Math.round(u.battery)}%).`,
-    `✅ *GRID POWER RESTORED · ${u.id}*\nGrid power came back at ${hhmm(S.now)} WIB. The UPS is on standby and recharging (${Math.round(u.battery)}%).`),
+    `✅ *PLN KEMBALI NORMAL – ${u.id}*\nListrik PLN kembali pukul ${hhmm(S.now)} WIB. UPS kembali siaga dan baterai diisi ulang (${Math.round(u.battery)}%).`,
+    `✅ *GRID POWER RESTORED – ${u.id}*\nGrid power came back at ${hhmm(S.now)} WIB. The UPS is on standby and recharging (${Math.round(u.battery)}%).`),
   baterai: (u) => L(
-    `🔋 *BATERAI UPS MENIPIS · ${u.id}*\nSisa ${Math.round(u.battery)}% (±${dec(batteryHours(u), 1)} jam). Tim Kalora sedang memantau. Siapkan genset bila PLN belum pulih.`,
-    `🔋 *UPS BATTERY LOW · ${u.id}*\n${Math.round(u.battery)}% left (about ${dec(batteryHours(u), 1)} h). The Kalora team is watching. Get a generator ready if grid power does not return.`),
+    `🔋 *BATERAI UPS MENIPIS – ${u.id}*\nSisa ${Math.round(u.battery)}% (±${dec(batteryHours(u), 1)} jam). Tim Kalora sedang memantau. Siapkan genset bila PLN belum pulih.`,
+    `🔋 *UPS BATTERY LOW – ${u.id}*\n${Math.round(u.battery)}% left (about ${dec(batteryHours(u), 1)} h). The Kalora team is watching. Get a generator ready if grid power does not return.`),
   bateraiHabis: (u) => L(
-    `🪫 *BATERAI UPS HABIS · ${u.id}*\nPemanas berhenti pukul ${hhmm(S.now)} WIB karena PLN belum pulih. Suhu ruang DOC ${dec(u.temp)} °C dan akan turun.\nSegera nyalakan genset atau pindahkan DOC ke area hangat. Teknisi Kalora sudah diberi tahu.`,
-    `🪫 *UPS BATTERY EMPTY · ${u.id}*\nThe heater stopped at ${hhmm(S.now)} WIB because grid power is still out. Brooding temperature is ${dec(u.temp)} °C and falling.\nStart a generator or move the chicks to a warm area. A Kalora technician has been told.`),
+    `🪫 *BATERAI UPS HABIS – ${u.id}*\nPemanas berhenti pukul ${hhmm(S.now)} WIB karena PLN belum pulih. Suhu ruang DOC ${dec(u.temp)} °C dan akan turun.\nSegera nyalakan genset atau pindahkan DOC ke area hangat. Teknisi Kalora sudah diberi tahu.`,
+    `🪫 *UPS BATTERY EMPTY – ${u.id}*\nThe heater stopped at ${hhmm(S.now)} WIB because grid power is still out. Brooding temperature is ${dec(u.temp)} °C and falling.\nStart a generator or move the chicks to a warm area. A Kalora technician has been told.`),
   coWarn: (u) => L(
-    `⚠️ *PERINGATAN GAS CO · ${u.id}*\nKadar CO ruang DOC naik ke ${dec(u.co)} ppm. ${iw("Auto-cutoff")} aktif pada ${dec(S.settings.coCutoff)} ppm.\nMohon cek tirai, ventilasi, dan sambungan cerobong tungku.`,
-    `⚠️ *CO WARNING · ${u.id}*\nCO in the brooding area rose to ${dec(u.co)} ppm. Auto-cutoff triggers at ${dec(S.settings.coCutoff)} ppm.\nPlease check curtains, ventilation and the flue connection.`),
+    `⚠️ *PERINGATAN GAS CO – ${u.id}*\nKadar CO ruang DOC naik ke ${dec(u.co)} ppm. ${iw("Auto-cutoff")} aktif pada ${dec(S.settings.coCutoff)} ppm.\nMohon cek tirai, ventilasi, dan sambungan cerobong tungku.`,
+    `⚠️ *CO WARNING – ${u.id}*\nCO in the brooding area rose to ${dec(u.co)} ppm. Auto-cutoff triggers at ${dec(S.settings.coCutoff)} ppm.\nPlease check curtains, ventilation and the flue connection.`),
   coCutoff: (u) => L(
-    `🛑 *${iw("AUTO-CUTOFF")} AKTIF · ${u.id}*\nKadar CO mencapai ${dec(u.co)} ppm pukul ${hhmm(S.now)} WIB.\n• Pemanas biomassa DIMATIKAN otomatis\n• ${iw("Blower")} pembuangan dinyalakan\n\nJauhkan DOC dari area tungku dan buka ventilasi. Teknisi Kalora sudah diberi tahu. Balas *BANTU* bila perlu ditelepon.`,
-    `🛑 *AUTO-CUTOFF ON · ${u.id}*\nCO reached ${dec(u.co)} ppm at ${hhmm(S.now)} WIB.\n• Biomass heater switched OFF automatically\n• Exhaust blower switched on\n\nKeep the chicks away from the stove and open the vents. A Kalora technician has been told. Reply *BANTU* if you want a call.`),
+    `🛑 *${iw("AUTO-CUTOFF")} AKTIF – ${u.id}*\nKadar CO mencapai ${dec(u.co)} ppm pukul ${hhmm(S.now)} WIB.\n• Pemanas biomassa DIMATIKAN otomatis\n• ${iw("Blower")} pembuangan dinyalakan\n\nJauhkan DOC dari area tungku dan buka ventilasi. Teknisi Kalora sudah diberi tahu. Balas *BANTU* bila perlu ditelepon.`,
+    `🛑 *AUTO-CUTOFF ON – ${u.id}*\nCO reached ${dec(u.co)} ppm at ${hhmm(S.now)} WIB.\n• Biomass heater switched OFF automatically\n• Exhaust blower switched on\n\nKeep the chicks away from the stove and open the vents. A Kalora technician has been told. Reply *BANTU* if you want a call.`),
   hopperWarn: (u) => L(
     `🪵 *PENGINGAT ISI ULANG ${iw("HOPPER")}*\nCangkang sawit di ${iw("hopper")} tersisa ±${Math.round(u.hopper)}% (cukup ±${dec(hoursLeft(u), 0)} jam).\nMohon isi ulang sebelum pukul ${hhmm(S.now + Math.max(30, hoursLeft(u) * 60 - 60))} WIB.\n\nButuh teknisi? Balas *BANTU*.`,
     `🪵 *HOPPER REFILL REMINDER*\nPalm kernel shell in the hopper is down to about ${Math.round(u.hopper)}% (about ${dec(hoursLeft(u), 0)} h left).\nPlease refill before ${hhmm(S.now + Math.max(30, hoursLeft(u) * 60 - 60))} WIB.\n\nNeed a technician? Reply *BANTU*.`),
   hopperCrit: (u) => L(
-    `🚨 *${iw("HOPPER")} HAMPIR HABIS · ${u.id}*\nTersisa ${Math.round(u.hopper)}% (±${dec(hoursLeft(u), 1)} jam). Segera isi ulang agar suhu DOC tidak turun. Balas *ISI* setelah diisi.`,
-    `🚨 *HOPPER NEARLY EMPTY · ${u.id}*\n${Math.round(u.hopper)}% left (about ${dec(hoursLeft(u), 1)} h). Refill now so the chicks stay warm. Reply *ISI* when done.`),
+    `🚨 *${iw("HOPPER")} HAMPIR HABIS – ${u.id}*\nTersisa ${Math.round(u.hopper)}% (±${dec(hoursLeft(u), 1)} jam). Segera isi ulang agar suhu DOC tidak turun. Balas *ISI* setelah diisi.`,
+    `🚨 *HOPPER NEARLY EMPTY – ${u.id}*\n${Math.round(u.hopper)}% left (about ${dec(hoursLeft(u), 1)} h). Refill now so the chicks stay warm. Reply *ISI* when done.`),
   suhuAlarm: (u) => { const b = bandNow(u); return L(
-    `🌡️ *SUHU DI LUAR BATAS · ${u.id}*\nSuhu ruang DOC ${dec(u.temp)} °C. Batas aman hari ke-${ageAt(u, S.now)} adalah ${b.safeMin}–${b.safeMax} °C.\nSistem menyesuaikan nyala tungku. Mohon cek tirai dan sekat ${iw("brooding")}.`,
-    `🌡️ *TEMPERATURE OUT OF RANGE · ${u.id}*\nBrooding temperature is ${dec(u.temp)} °C. Safe limits for day ${ageAt(u, S.now)} are ${b.safeMin}–${b.safeMax} °C.\nThe controller is adjusting the stove. Please check the curtains and brooding guard.`); },
+    `🌡️ *SUHU DI LUAR BATAS – ${u.id}*\nSuhu ruang DOC ${dec(u.temp)} °C. Batas aman hari ke-${ageAt(u, S.now)} adalah ${b.safeMin}–${b.safeMax} °C.\nSistem menyesuaikan nyala tungku. Mohon cek tirai dan sekat ${iw("brooding")}.`,
+    `🌡️ *TEMPERATURE OUT OF RANGE – ${u.id}*\nBrooding temperature is ${dec(u.temp)} °C. Safe limits for day ${ageAt(u, S.now)} are ${b.safeMin}–${b.safeMax} °C.\nThe controller is adjusting the stove. Please check the curtains and brooding guard.`); },
   offline: (u) => L(
-    `📡 *PERANGKAT TIDAK MENGIRIM DATA · ${u.id}*\nTidak ada data sejak ${hhmm(u.lastSeen)} WIB. Mesin tetap bekerja dengan pengaturan terakhir.\nMohon cek lampu indikator dan sinyal di panel kontrol. Balas *BANTU* untuk bantuan teknisi.`,
-    `📡 *DEVICE NOT REPORTING · ${u.id}*\nNo data since ${hhmm(u.lastSeen)} WIB. The heater keeps running on its last settings.\nPlease check the indicator light and signal on the control panel. Reply *BANTU* for a technician.`),
+    `📡 *PERANGKAT TIDAK MENGIRIM DATA – ${u.id}*\nTidak ada data sejak ${hhmm(u.lastSeen)} WIB. Mesin tetap bekerja dengan pengaturan terakhir.\nMohon cek lampu indikator dan sinyal di panel kontrol. Balas *BANTU* untuk bantuan teknisi.`,
+    `📡 *DEVICE NOT REPORTING – ${u.id}*\nNo data since ${hhmm(u.lastSeen)} WIB. The heater keeps running on its last settings.\nPlease check the indicator light and signal on the control panel. Reply *BANTU* for a technician.`),
   online: (u) => L(
     `✅ Perangkat ${u.id} terhubung lagi pukul ${hhmm(S.now)} WIB. Data pemantauan kembali normal.`,
     `✅ Device ${u.id} reconnected at ${hhmm(S.now)} WIB. Monitoring data is back to normal.`),
@@ -368,7 +368,7 @@ function deliveryArrive(d) {
   d.status = "selesai"; d.done = S.now;
   S.stock.cangkang = Math.max(0, S.stock.cangkang - d.kg * 0.9); S.stock.pelet = Math.max(0, S.stock.pelet - d.kg * 0.1);
   refillHopper(u, u.hopper + (d.kg / u.cap) * 100, () => L(`${d.id} tiba, ${d.kg} kg biomassa masuk ke ${it("hopper")}`, `${d.id} arrived, ${d.kg} kg of biomass loaded into the hopper`));
-  if (S.settings.notify.logistik) sendBot(u.id, () => L(`✅ *BIOMASSA TIBA · ${u.id}*\n${d.kg} kg diterima dan dimasukkan ke ${iw("hopper")}. Level sekarang ${Math.round(u.hopper)}% (±${dec(hoursLeft(u), 0)} jam).`, `✅ *BIOMASS DELIVERED · ${u.id}*\n${d.kg} kg received and loaded into the hopper. Level is now ${Math.round(u.hopper)}% (about ${dec(hoursLeft(u), 0)} h).`), S.now, "info_pengiriman");
+  if (S.settings.notify.logistik) sendBot(u.id, () => L(`✅ *BIOMASSA TIBA – ${u.id}*\n${d.kg} kg diterima dan dimasukkan ke ${iw("hopper")}. Level sekarang ${Math.round(u.hopper)}% (±${dec(hoursLeft(u), 0)} jam).`, `✅ *BIOMASS DELIVERED – ${u.id}*\n${d.kg} kg received and loaded into the hopper. Level is now ${Math.round(u.hopper)}% (about ${dec(hoursLeft(u), 0)} h).`), S.now, "info_pengiriman");
 }
 function refillHopper(u, toPct, note) {
   u.hopper = clamp(toPct, 0, 100);
@@ -506,12 +506,12 @@ function seedInitial() {
     if (from === "bot") S.waLog.push({ t, unit: id, to: unitById(id).wa, template, status: "dibaca", ref: m });
   };
   push("KLR-01", "bot", 134, () => L(
-    `⚡ *INFO DAYA · KANDANG #01 (KLR-01)*\nListrik PLN PADAM pukul ${hhmm(133)} WIB.\n\n✅ UPS baterai LiFePO4 dan panel surya OTOMATIS AKTIF.\n• Suhu ruang DOC: ${dec(32.2)} °C (aman)\n• Sisa baterai: 92%, tahan ±7 jam\n\nTidak perlu tindakan manual. Mesin tetap menjaga suhu kandang.`,
-    `⚡ *POWER UPDATE · HOUSE #01 (KLR-01)*\nGrid power went OFF at ${hhmm(133)} WIB.\n\n✅ LiFePO4 UPS and solar panel took over AUTOMATICALLY.\n• Brooding temperature: ${dec(32.2)} °C (fine)\n• Battery: 92%, about 7 h of backup\n\nNo action needed. The heater keeps the house warm.`), "info_daya");
-  push("KLR-01", "bot", 281, () => L(`✅ *PLN KEMBALI NORMAL · KLR-01*\nListrik PLN kembali pukul ${hhmm(280)} WIB. UPS kembali siaga dan baterai diisi ulang (61%).`, `✅ *GRID POWER RESTORED · KLR-01*\nGrid power came back at ${hhmm(280)} WIB. The UPS is on standby and recharging (61%).`), "info_daya");
+    `⚡ *INFO DAYA – KANDANG #01 (KLR-01)*\nListrik PLN PADAM pukul ${hhmm(133)} WIB.\n\n✅ UPS baterai LiFePO4 dan panel surya OTOMATIS AKTIF.\n• Suhu ruang DOC: ${dec(32.2)} °C (aman)\n• Sisa baterai: 92%, tahan ±7 jam\n\nTidak perlu tindakan manual. Mesin tetap menjaga suhu kandang.`,
+    `⚡ *POWER UPDATE – HOUSE #01 (KLR-01)*\nGrid power went OFF at ${hhmm(133)} WIB.\n\n✅ LiFePO4 UPS and solar panel took over AUTOMATICALLY.\n• Brooding temperature: ${dec(32.2)} °C (fine)\n• Battery: 92%, about 7 h of backup\n\nNo action needed. The heater keeps the house warm.`), "info_daya");
+  push("KLR-01", "bot", 281, () => L(`✅ *PLN KEMBALI NORMAL – KLR-01*\nListrik PLN kembali pukul ${hhmm(280)} WIB. UPS kembali siaga dan baterai diisi ulang (61%).`, `✅ *GRID POWER RESTORED – KLR-01*\nGrid power came back at ${hhmm(280)} WIB. The UPS is on standby and recharging (61%).`), "info_daya");
   push("KLR-01", "bot", 360, () => L(
-    `☀️ *LAPORAN PAGI KALORA · DOC HARI 4*\n• Suhu rata-rata semalam: ${dec(32.4)} °C (target 31–33 °C)\n• Kadar CO ruang DOC: ${dec(0.6)} ppm (aman, tanpa asap)\n• Listrik: PLN normal kembali (${hhmm(280)} WIB)\n• Sisa ${iw("hopper")} biomassa: 22%`,
-    `☀️ *KALORA MORNING REPORT · CHICK DAY 4*\n• Overnight average temperature: ${dec(32.4)} °C (target 31–33 °C)\n• CO in the brooding area: ${dec(0.6)} ppm (safe, no smoke)\n• Power: grid back to normal (${hhmm(280)} WIB)\n• Biomass hopper: 22%`), "laporan_pagi");
+    `☀️ *LAPORAN PAGI KALORA – DOC HARI 4*\n• Suhu rata-rata semalam: ${dec(32.4)} °C (target 31–33 °C)\n• Kadar CO ruang DOC: ${dec(0.6)} ppm (aman, tanpa asap)\n• Listrik: PLN normal kembali (${hhmm(280)} WIB)\n• Sisa ${iw("hopper")} biomassa: 22%`,
+    `☀️ *KALORA MORNING REPORT – CHICK DAY 4*\n• Overnight average temperature: ${dec(32.4)} °C (target 31–33 °C)\n• CO in the brooding area: ${dec(0.6)} ppm (safe, no smoke)\n• Power: grid back to normal (${hhmm(280)} WIB)\n• Biomass hopper: 22%`), "laporan_pagi");
   push("KLR-01", "bot", 365, () => L(
     `🪵 *PENGINGAT ISI ULANG ${iw("HOPPER")}*\nCangkang sawit di ${iw("hopper")} tersisa ±22% (cukup ±3 jam).\nMohon isi ulang sebelum pukul ${hhmm(540)} WIB.\n\nButuh teknisi? Balas *BANTU*.`,
     `🪵 *HOPPER REFILL REMINDER*\nPalm kernel shell in the hopper is down to about 22% (about 3 h left).\nPlease refill before ${hhmm(540)} WIB.\n\nNeed a technician? Reply *BANTU*.`), "pengingat_hopper");
@@ -524,12 +524,12 @@ function seedInitial() {
     const b = bandFor(u.age);
     const hopAt6 = Math.min(100, u.hopper + (90 / 60) * (u.kgph / u.cap) * 100);
     push(u.id, "bot", 360, () => L(
-      `☀️ *LAPORAN PAGI KALORA · DOC HARI ${u.age}*\n• Suhu rata-rata semalam: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• Kadar CO ruang DOC: ${dec(u.coBase)} ppm (aman, tanpa asap)\n• Listrik: PLN normal\n• Sisa ${iw("hopper")} biomassa: ${Math.round(hopAt6)}%`,
-      `☀️ *KALORA MORNING REPORT · CHICK DAY ${u.age}*\n• Overnight average temperature: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• CO in the brooding area: ${dec(u.coBase)} ppm (safe, no smoke)\n• Power: grid normal\n• Biomass hopper: ${Math.round(hopAt6)}%`), "laporan_pagi");
+      `☀️ *LAPORAN PAGI KALORA – DOC HARI ${u.age}*\n• Suhu rata-rata semalam: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• Kadar CO ruang DOC: ${dec(u.coBase)} ppm (aman, tanpa asap)\n• Listrik: PLN normal\n• Sisa ${iw("hopper")} biomassa: ${Math.round(hopAt6)}%`,
+      `☀️ *KALORA MORNING REPORT – CHICK DAY ${u.age}*\n• Overnight average temperature: ${dec(avg)} °C (target ${b.idealMin}–${b.idealMax} °C)\n• CO in the brooding area: ${dec(u.coBase)} ppm (safe, no smoke)\n• Power: grid normal\n• Biomass hopper: ${Math.round(hopAt6)}%`), "laporan_pagi");
   }
   push("KLR-02", "bot", 413, () => L(
-    `⚡ *INFO DAYA · KANDANG #02 (KLR-02)*\nListrik PLN PADAM pukul ${hhmm(412)} WIB.\n\n✅ UPS baterai LiFePO4 dan panel surya OTOMATIS AKTIF.\n• Suhu ruang DOC: ${dec(33.0)} °C (aman)\n• Sisa baterai: 100%, tahan ±5 jam\n\nTidak perlu tindakan manual. Mesin tetap menjaga suhu kandang.`,
-    `⚡ *POWER UPDATE · HOUSE #02 (KLR-02)*\nGrid power went OFF at ${hhmm(412)} WIB.\n\n✅ LiFePO4 UPS and solar panel took over AUTOMATICALLY.\n• Brooding temperature: ${dec(33.0)} °C (fine)\n• Battery: 100%, about 5 h of backup\n\nNo action needed. The heater keeps the house warm.`), "info_daya");
+    `⚡ *INFO DAYA – KANDANG #02 (KLR-02)*\nListrik PLN PADAM pukul ${hhmm(412)} WIB.\n\n✅ UPS baterai LiFePO4 dan panel surya OTOMATIS AKTIF.\n• Suhu ruang DOC: ${dec(33.0)} °C (aman)\n• Sisa baterai: 100%, tahan ±5 jam\n\nTidak perlu tindakan manual. Mesin tetap menjaga suhu kandang.`,
+    `⚡ *POWER UPDATE – HOUSE #02 (KLR-02)*\nGrid power went OFF at ${hhmm(412)} WIB.\n\n✅ LiFePO4 UPS and solar panel took over AUTOMATICALLY.\n• Brooding temperature: ${dec(33.0)} °C (fine)\n• Battery: 100%, about 5 h of backup\n\nNo action needed. The heater keeps the house warm.`), "info_daya");
   push("KLR-03", "bot", 366, () => L(
     `🪵 *PENGINGAT ISI ULANG ${iw("HOPPER")}*\nCangkang sawit di ${iw("hopper")} tersisa ±24% (cukup ±5 jam).\n\n🚚 Pengiriman biomassa 100 kg sudah dijadwalkan tiba ±${hhmm(540)} WIB. Kurir: ${COURIERS[1]()}.`,
     `🪵 *HOPPER REFILL REMINDER*\nPalm kernel shell in the hopper is down to about 24% (about 5 h left).\n\n🚚 A 100 kg biomass delivery is booked for around ${hhmm(540)} WIB. Courier: ${COURIERS[1]()}.`), "pengingat_hopper");

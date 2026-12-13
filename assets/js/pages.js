@@ -31,11 +31,11 @@ const PageRingkasan = {
     el.innerHTML = wrap(`
       <section id="kpis"></section>
       <section class="monitor">
-        <div class="card temperature">
+        <div class="temperature">
           <div class="chart-head">
             <h3 class="h-sec" id="chart-title">${L("Suhu ruang DOC", "Brooding temperature")}</h3>
             <div class="chart-tools">
-              <select aria-label="${L("Pilih unit", "Choose unit")}" class="field" id="chart-unit">${S.units.map((u) => `<option value="${u.id}">${u.id} · ${u.kota}</option>`).join("")}</select>
+              <select aria-label="${L("Pilih unit", "Choose unit")}" class="field" id="chart-unit">${S.units.map((u) => `<option value="${u.id}">${u.id}, ${u.kota}</option>`).join("")}</select>
               <div class="seg" id="chart-range"><button data-v="360">${L("6 jam", "6 h")}</button><button data-v="1440">${L("24 jam", "24 h")}</button></div>
             </div>
           </div>
@@ -47,12 +47,12 @@ const PageRingkasan = {
             <span>${L("PLN padam", "Grid outage")}</span>
           </div>
         </div>
-        <div class="card alert-panel">
+        <div class="alert-panel">
           ${sectionHead(L("Peringatan aktif", "Active alerts"), `<a href="#/notifikasi" class="text-[13.5px] font-semibold text-brand hover:underline">${L("Lihat semua", "View all")} ${ic("arrow-up-right")}</a>`)}
           <div id="active-alerts" class="flex-1 overflow-y-auto max-h-[340px] divide-y divide-line border-t border-line"></div>
         </div>
       </section>
-      <section class="fleet card overflow-hidden">
+      <section class="fleet overflow-hidden">
         ${sectionHead(L("Status kandang", "House status"), `<div class="seg" id="fleet-filter"><button data-v="semua">${L("Semua unit", "All units")}</button><button data-v="tindakan">${L("Perlu tindakan", "Needs action")}</button></div>`)}
         <div class="overflow-x-auto border-t border-line"><table class="w-full min-w-[1000px]">
           <thead><tr><th class="th pl-5">${L("Unit & mitra", "Unit & partner")}</th><th class="th">${L("Umur DOC", "Chick age")}</th><th class="th">${L("Suhu", "Temp")}</th><th class="th">${L("Gas CO", "CO")}</th><th class="th">${L("Sumber daya", "Power")}</th><th class="th">${L(`Isi hopper`, "Hopper left")}</th><th class="th">Status</th><th class="th text-right pr-4">${L("Aksi", "Actions")}</th></tr></thead>
@@ -91,7 +91,7 @@ const PageRingkasan = {
     $$("#chart-range [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === this.range)));
     $$("#fleet-filter [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === this.filter)));
     const u = unitById($("#chart-unit").value);
-    $("#main-chart").setAttribute("aria-label", `${u.id}, ${u.kota} · ${this.range / 60} ${L("jam", "hours")}`);
+    $("#main-chart").setAttribute("aria-label", `${u.id}, ${u.kota}, ${this.range / 60} ${L("jam", "hours")}`);
   },
   renderKpis() {
     const us = S.units, on = us.filter((u) => u.online);
@@ -104,10 +104,10 @@ const PageRingkasan = {
     const inIdeal = on.filter((u) => { const b = bandNow(u); return u.temp >= b.idealMin && u.temp <= b.idealMax; }).length;
     const coSafe = maxCo < S.settings.coWarn;
     $("#kpis").innerHTML = statGrid([
-      { label: L("Unit aktif", "Active units"), icon: "warehouse", iconTone: "t-green", href: "#/peta", value: `${on.length}<small> / ${us.length}</small>`, sub: L(`${normal} normal · ${us.length - normal} perlu tindakan`, `${normal} normal · ${us.length - normal} need action`) },
+      { label: L("Unit aktif", "Active units"), icon: "warehouse", iconTone: "t-green", href: "#/peta", value: `${on.length}<small> / ${us.length}</small>`, sub: L(`${normal} normal, ${us.length - normal} perlu tindakan`, `${normal} normal, ${us.length - normal} need action`) },
       { label: L("Suhu rata-rata", "Average temperature"), icon: "thermometer", iconTone: "t-orange", value: `${dec(avgT)} ${unitTxt("°C")}`, sub: L(`${inIdeal} dari ${on.length} unit bersuhu ideal`, `${inIdeal} of ${on.length} units in range`) },
-      { label: L("CO rata-rata", "Average CO"), icon: "shield-check", iconTone: coSafe ? "t-green" : "t-red", value: `${dec(avgCo)} ${unitTxt("ppm")}`, tone: coSafe ? "" : "t-red", sub: L(`${coSafe ? "Aman" : "Waspada"} · maks ${dec(maxCo)} ppm`, `${coSafe ? "Safe" : "Caution"} · max ${dec(maxCo)} ppm`) },
-      { label: L("Sumber daya", "Power source"), icon: "zap", iconTone: "t-amber", value: `${us.length - ups} ${unitTxt("PLN")} <small>·</small> ${ups} ${unitTxt("UPS")}`, sub: L(`Rata-rata baterai ${Math.round(avgBat)}%`, `Average battery ${Math.round(avgBat)}%`) },
+      { label: L("CO rata-rata", "Average CO"), icon: "shield-check", iconTone: coSafe ? "t-green" : "t-red", value: `${dec(avgCo)} ${unitTxt("ppm")}`, tone: coSafe ? "" : "t-red", sub: L(`${coSafe ? "Aman" : "Waspada"}, maks ${dec(maxCo)} ppm`, `${coSafe ? "Safe" : "Caution"}, max ${dec(maxCo)} ppm`) },
+      { label: L("Sumber daya", "Power source"), icon: "zap", iconTone: "t-amber", value: `${us.length - ups} ${unitTxt("PLN")}&emsp;${ups} ${unitTxt("UPS")}`, sub: L(`Rata-rata baterai ${Math.round(avgBat)}%`, `Average battery ${Math.round(avgBat)}%`) },
     ]);
   },
   renderFleet() {
@@ -115,7 +115,7 @@ const PageRingkasan = {
     $("#fleet-body").innerHTML = list.map((u) => {
       const off = !u.online; const st = unitStatus(u);
       return `<tr class="hover:bg-muted cursor-pointer ${["hopper", "co"].includes(st.key) ? "soft-orange" : ["cutoff", "suhu", "mati", "offline"].includes(st.key) ? "soft-red" : ""}" data-unit="${u.id}">
-        <td class="td pl-5"><span class="font-semibold">${u.id}</span><span class="text-faint mx-1.5">·</span>${u.kota}<small>${u.mitra}</small></td>
+        <td class="td pl-5"><span class="font-semibold">${u.id}</span>&ensp;${u.kota}<small>${u.mitra}</small></td>
         <td class="td text-body">${L("Hari", "Day")} ${ageAt(u, S.now)}</td>
         <td data-label='${L("Suhu","Temp")}' class="td tnum font-medium">${off ? dash : `${dec(u.temp)} °C`}</td>
         <td data-label='CO' class="td tnum ${u.co >= S.settings.coWarn ? "t-orange font-semibold" : "text-body"}">${off ? dash : `${dec(u.co)} ppm`}</td>
@@ -134,8 +134,8 @@ const PageRingkasan = {
     $("#active-alerts").innerHTML = act.map((a) => `
       <div class="alert-entry">
         <div class="flex items-start gap-3"><span class="alert-icon ${SEV[a.sev].text} ${SEV[a.sev].soft}">${ic(SEV[a.sev].icon, "w-[18px] h-[18px]")}</span>
-          <div class="min-w-0 flex-1"><div class="text-[14.5px] font-semibold leading-snug">${tx(a.title)}</div>
-            <div class="text-[13px] text-faint mt-0.5 flex flex-wrap items-center gap-x-2">${hhmm(a.t)} WIB · <span class="chip ${ALERT_STATUS[a.status].tone}">${ALERT_STATUS[a.status].label()}</span>${a.waSent ? `<span class="flex items-center gap-1">${ic("message-circle", "w-3.5 h-3.5 text-[#25D366]")}WA</span>` : ""}</div>
+          <div class="min-w-0 flex-1"><div data-title class="text-[14.5px] font-semibold leading-snug">${tx(a.title)}</div>
+            <div class="text-[13px] text-faint mt-0.5 flex flex-wrap items-center gap-x-2">${hhmm(a.t)} WIB <span class="chip ${ALERT_STATUS[a.status].tone}">${ALERT_STATUS[a.status].label()}</span>${a.waSent ? `<span class="flex items-center gap-1">${ic("message-circle", "w-3.5 h-3.5 text-[#25D366]")}WA</span>` : ""}</div>
             <div class="mt-2 flex flex-wrap gap-1.5">
               <button class="btn btn-outline btn-sm" data-aa="open" data-id="${a.id}">${L("Buka unit", "Open unit")}${ic("arrow-right", "w-3.5 h-3.5")}</button>
               ${a.type === "hopper" ? `<button class="btn btn-outline btn-sm" data-aa="kirim" data-id="${a.id}">${L("Jadwalkan isi", "Schedule refill")}</button>` : ""}
@@ -204,7 +204,7 @@ const PageMap = {
     const b = bandNow(u); const off = !u.online;
     return `<div style="font-family:Inter,sans-serif;min-width:250px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:16px">${u.id}</b>${statusChip(u)}</div>
-      <div style="color:var(--color-soft);font-size:14px">${u.mitra} · ${u.kota}</div>
+      <div style="color:var(--color-soft);font-size:14px">${u.mitra}, ${u.kota}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:14px">
         <span>${off ? "–" : dec(u.temp) + " °C"}</span><span>${L("Ideal", "Ideal")} ${b.idealMin}–${b.idealMax} °C</span>
         <span>CO ${off ? "–" : dec(u.co) + " ppm"}</span><span>${u.power === "ups" ? "UPS " + Math.round(u.battery) + "%" : L("PLN normal", "Grid normal")}</span>
@@ -217,11 +217,11 @@ const PageMap = {
     this.layers.clearLayers();
     if (!this.showRoutes) return;
     window.L.marker([WAREHOUSE.lat, WAREHOUSE.lng], { icon: window.L.divIcon({ className: "k-marker", iconSize: [34, 34], iconAnchor: [17, 17], html: `<div style="width:34px;height:34px;border-radius:10px;background:#0F5132;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(15,23,42,.35)">${ic("warehouse", "w-[18px] h-[18px]")}</div>` }) })
-      .bindPopup(`<b>${WAREHOUSE.name()}</b><br><span>${WAREHOUSE.kota}</span><br>${L("Stok", "Stock")}: ${num(S.stock.cangkang)} kg ${L("cangkang sawit", "palm kernel shell")} · ${num(S.stock.pelet)} kg ${L("pelet kayu", "wood pellets")}`).addTo(this.layers);
+      .bindPopup(`<b>${WAREHOUSE.name()}</b><br><span>${WAREHOUSE.kota}</span><br>${L("Stok", "Stock")}: ${num(S.stock.cangkang)} kg ${L("cangkang sawit", "palm kernel shell")}, ${num(S.stock.pelet)} kg ${L("pelet kayu", "wood pellets")}`).addTo(this.layers);
     for (const d of S.deliveries.filter((x) => x.status !== "selesai")) {
       const u = unitById(d.unit);
       window.L.polyline([[WAREHOUSE.lat, WAREHOUSE.lng], [u.lat, u.lng]], { color: d.status === "perjalanan" ? "#EA580C" : (UI.theme === "dark" ? "#5EE38F" : "#0F5132"), weight: 3, dashArray: d.status === "perjalanan" ? null : "6 8", opacity: 0.85 })
-        .bindTooltip(`${d.id} · ${d.kg} kg → ${u.id} · ${DEL_STATUS[d.status].label().toLowerCase()} (${L("tiba", "ETA")} ±${hhmm(d.eta)})`, { sticky: true }).addTo(this.layers);
+        .bindTooltip(`${d.id}, ${d.kg} kg → ${u.id}, ${DEL_STATUS[d.status].label().toLowerCase()} (${L("tiba", "ETA")} ±${hhmm(d.eta)})`, { sticky: true }).addTo(this.layers);
     }
   },
   focus(id) {
@@ -238,8 +238,8 @@ const PageMap = {
       return `<button class="w-full text-left px-4 py-3.5 hover:bg-muted flex gap-3" data-unit="${u.id}">
         <span class="mt-1.5 w-3 h-3 rounded-full flex-none" style="background:${s.color}"></span>
         <span class="flex-1 min-w-0"><span class="flex items-center justify-between gap-2"><b class="text-[15px]">${u.id}</b>${statusChip(u)}</span>
-        <span class="block text-[14px] text-body truncate">${u.mitra} · ${u.kota}</span>
-        <span class="block text-[13.5px] text-faint tnum mt-0.5">${u.online ? `${dec(u.temp)} °C · CO ${dec(u.co)} ppm · hopper ${Math.round(u.hopper)}%` : L(`Offline sejak ${hhmm(u.lastSeen)}`, `Offline since ${hhmm(u.lastSeen)}`)}</span></span></button>`;
+        <span class="block text-[14px] text-body truncate">${u.mitra}, ${u.kota}</span>
+        <span class="block text-[13.5px] text-faint tnum mt-0.5">${u.online ? `${dec(u.temp)} °C, CO ${dec(u.co)} ppm, hopper ${Math.round(u.hopper)}%` : L(`Offline sejak ${hhmm(u.lastSeen)}`, `Offline since ${hhmm(u.lastSeen)}`)}</span></span></button>`;
     }).join("") || emptyState("map-pin", L("Tidak ada unit pada filter ini.", "No units match this filter."));
     for (const u of S.units) {
       const m = this.markers[u.id]; if (!m) continue;
@@ -313,9 +313,9 @@ const PageNotif = {
       <div class="px-5 py-4 flex gap-3.5 ${a.read ? "" : "soft-green"}" data-nrow="${a.id}">
         <span class="mt-0.5 ${SEV[a.sev].text}">${ic(SEV[a.sev].icon, "w-5 h-5")}</span>
         <div class="flex-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-2"><b class="text-[15px]">${tx(a.title)}</b>${!a.read ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>` : ""}</div>
+          <div class="flex flex-wrap items-center gap-2"><b data-title class="text-[15px]">${tx(a.title)}</b>${!a.read ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>` : ""}</div>
           <p class="text-[14px] text-soft mt-0.5">${tx(a.msg)}</p>
-          <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-faint">${sevChip(a.sev)}<span class="chip ${ALERT_STATUS[a.status].tone}">${ALERT_STATUS[a.status].label()}</span><span class="tnum">${dayWord(a.t)}, ${hhmm(a.t)} WIB</span>${a.unit ? `<span>· ${a.unit}</span>` : ""}${a.waSent ? `<span class="flex items-center gap-1 t-green font-semibold">${ic("check-check", "w-4 h-4")}${L("WA terkirim", "WhatsApp sent")}</span>` : ""}</div>
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-faint">${sevChip(a.sev)}<span class="chip ${ALERT_STATUS[a.status].tone}">${ALERT_STATUS[a.status].label()}</span><span class="tnum">${dayWord(a.t)}, ${hhmm(a.t)} WIB</span>${a.unit ? `<span>${a.unit}</span>` : ""}${a.waSent ? `<span class="flex items-center gap-1 t-green font-semibold">${ic("check-check", "w-4 h-4")}${L("WA terkirim", "WhatsApp sent")}</span>` : ""}</div>
           <div class="mt-2.5 flex flex-wrap gap-1.5">
             ${a.unit ? `<button class="btn btn-outline btn-sm" data-na="open" data-id="${a.id}">${ic("eye", "w-4 h-4")}${L("Buka unit", "Open unit")}</button>` : ""}
             ${a.waSent ? `<button class="btn btn-outline btn-sm" data-na="wa" data-id="${a.id}">${ic("message-circle", "w-4 h-4")}${L("Lihat WA", "View WhatsApp")}</button>` : ""}
@@ -327,9 +327,9 @@ const PageNotif = {
     const next = { ditugaskan: L("Berangkat", "Depart"), "dalam perjalanan": L("Tiba di lokasi", "Arrived"), "tiba di lokasi": L("Selesai", "Finish") };
     $("#tk-count").textContent = L(`${S.tickets.filter((t) => t.status !== "selesai").length} aktif`, `${S.tickets.filter((t) => t.status !== "selesai").length} active`);
     $("#tk-list").innerHTML = S.tickets.map((tk) => `<div class="px-5 py-3.5">
-      <div class="flex items-center justify-between gap-2"><b class="text-[14.5px]">${tk.id} · ${tk.unit}</b><span class="chip ${TK_STATUS[tk.status].tone}">${TK_STATUS[tk.status].label()}</span></div>
+      <div class="flex items-center justify-between gap-2"><b class="text-[14.5px]">${tk.id}, ${tk.unit}</b><span class="chip ${TK_STATUS[tk.status].tone}">${TK_STATUS[tk.status].label()}</span></div>
       <p class="text-[14px] text-soft mt-0.5">${tx(tk.reason)}</p>
-      <div class="flex items-center justify-between gap-2 mt-1.5"><span class="text-[13.5px] text-faint">${ic("user", "w-4 h-4 inline -mt-0.5")} ${tk.tech} · ETA ${hhmm(tk.eta)} WIB</span>
+      <div class="flex items-center justify-between gap-2 mt-1.5"><span class="text-[13.5px] text-faint">${ic("user", "w-4 h-4 inline -mt-0.5")} ${tk.tech}, ETA ${hhmm(tk.eta)} WIB</span>
       ${next[tk.status] ? `<button class="btn btn-outline btn-sm" data-tk="next" data-id="${tk.id}">${next[tk.status]}</button>` : ""}</div></div>`).join("") || emptyState("wrench", L("Belum ada tiket.", "No tickets yet."));
   },
   unmount() { page().onclick = null; },
@@ -375,7 +375,7 @@ const PageLogistik = {
     ]);
     $("#lg-units").innerHTML = S.units.slice().sort((a, b) => hoursLeft(a) - hoursLeft(b)).map((u) => {
       const h = hoursLeft(u); const pend = S.deliveries.find((d) => d.unit === u.id && d.status !== "selesai");
-      const rec = pend ? `<span class="chip tone-sky">${ic("truck", "w-3.5 h-3.5")}${pend.id} · ${L("tiba", "ETA")} ${hhmm(pend.eta)}</span>` : h < 4 ? `<span class="chip tone-red">${L("Kirim sekarang", "Send now")}</span>` : h < 8 ? `<span class="chip tone-orange">${L("Kirim hari ini", "Send today")}</span>` : `<span class="chip tone-green">${L("Aman", "Fine")}</span>`;
+      const rec = pend ? `<span class="chip tone-sky">${ic("truck", "w-3.5 h-3.5")}${pend.id}, ${L("tiba", "ETA")} ${hhmm(pend.eta)}</span>` : h < 4 ? `<span class="chip tone-red">${L("Kirim sekarang", "Send now")}</span>` : h < 8 ? `<span class="chip tone-orange">${L("Kirim hari ini", "Send today")}</span>` : `<span class="chip tone-green">${L("Aman", "Fine")}</span>`;
       return `<tr class="hover:bg-muted"><td class="td pl-5"><button class="font-semibold hover:underline" data-lg="unit" data-unit="${u.id}">${u.id}</button><div class="text-[13px] text-faint">${u.mitra}</div></td>
         <td class="td">${hopperBar(u, "w-20")}</td><td class="td tnum text-body">${dec(u.kgph)} kg/${L("jam", "h")}</td>
         <td class="td tnum">${u.burner === "on" ? `${hhmm(S.now + h * 60)} WIB <span class="text-faint">(±${dec(h, 1)} ${L("j", "h")})</span>` : `<span class="text-faint">${L("pemanas tidak aktif", "heater not running")}</span>`}</td><td class="td">${rec}</td>
@@ -384,7 +384,7 @@ const PageLogistik = {
     $("#lg-del").innerHTML = S.deliveries.map((d) => { const u = unitById(d.unit); const step = ["dijadwalkan", "perjalanan", "selesai"].indexOf(d.status); return `
       <div class="px-5 py-3.5">
         <div class="flex items-center justify-between gap-2"><b class="text-[14.5px]">${d.id} → ${u.id}</b><span class="chip ${DEL_STATUS[d.status].tone}">${DEL_STATUS[d.status].label()}</span></div>
-        <div class="text-[14px] text-soft mt-0.5">${d.kg} kg (${num(d.kg * 0.9)} ${L("cangkang", "shell")} + ${num(d.kg * 0.1)} ${L("pelet", "pellets")}) · ${esc(courierName(d.courier))}</div>
+        <div class="text-[14px] text-soft mt-0.5">${d.kg} kg (${num(d.kg * 0.9)} ${L("cangkang", "shell")} + ${num(d.kg * 0.1)} ${L("pelet", "pellets")}), ${esc(courierName(d.courier))}</div>
         <div class="mt-2 flex items-center gap-1.5">${[0, 1, 2].map((i) => `<span class="h-1.5 flex-1 rounded-full ${i <= step ? "bg-kalora-600" : "bg-muted"}"></span>`).join("")}</div>
         <div class="mt-2 flex items-center justify-between gap-2"><span class="text-[13.5px] text-faint tnum">${d.status === "selesai" ? `${L("Tiba", "Arrived")} ${hhmm(d.done ?? d.eta)} WIB` : `${L("Perkiraan tiba", "Expected")} ${hhmm(d.eta)} WIB`}</span>
           <span class="flex gap-1.5">${d.status === "dijadwalkan" ? `<button class="btn btn-ghost btn-sm" data-lg="cancel" data-id="${d.id}">${L("Batalkan", "Cancel")}</button><button class="btn btn-primary btn-sm" data-lg="go" data-id="${d.id}">${L("Berangkatkan", "Dispatch")}</button>` : d.status === "perjalanan" ? `<button class="btn btn-primary btn-sm" data-lg="arrive" data-id="${d.id}">${L("Tandai tiba", "Mark arrived")}</button>` : ""}</span></div></div>`; }).join("") || emptyState("truck", L("Belum ada pengiriman.", "No deliveries yet."));
@@ -458,7 +458,7 @@ const PageLaporan = {
     const cut = S.units.reduce((a, u) => a + u.cutoffs.length, 0);
     const tir = this.tirPerUnit(); const tirAvg = tir.reduce((a, x) => a + x.v, 0) / tir.length;
     $("#rp-kpi").innerHTML = statGrid([
-      { label: L("Energi panas tersalur", "Heat delivered"), value: `${dec(c.heat / 1000, 1)} ${unitTxt("MWh")}`, sub: L(`termal · ${c.P.label()}`, `thermal · ${c.P.label()}`) },
+      { label: L("Energi panas tersalur", "Heat delivered"), value: `${dec(c.heat / 1000, 1)} ${unitTxt("MWh")}`, sub: L(`termal, ${c.P.label()}`, `thermal, ${c.P.label()}`) },
       { label: L("Biomassa terpakai", "Biomass used"), value: `${dec(c.kg / 1000, 2)} ${unitTxt("ton")}`, sub: L("90% cangkang sawit", "90% palm kernel shell") },
       { label: L("Suhu dalam rentang ideal", "Time in ideal range"), value: `${dec(tirAvg, 1)}%`, sub: L("rata-rata armada, 24 jam terakhir", "fleet average, last 24 h") },
       { label: L("PLN padam tertangani", "Outages covered"), value: `${outages}/${outages}`, sub: L("ditopang UPS LiFePO4", "carried by the LiFePO4 UPS") },
@@ -504,7 +504,7 @@ const PageMitra = {
     el.innerHTML = wrap(`
       <div class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
         <p class="flex-1 text-[15px] text-body leading-relaxed">${ic("handshake", "w-5 h-5 inline -mt-1 mr-2 text-brand")}${L(`<b>Model ${it("Heat-as-a-Service")}.</b> Peternak tidak membeli mesin. Mereka membayar per ekor DOC per siklus ${it("brooding")}, sedangkan pemasangan, biomassa, pemantauan 24 jam, UPS, dan perawatan ditanggung Kalora.`, "<b>Heat-as-a-Service model.</b> Farmers do not buy a machine. They pay per chick per brooding cycle, and Kalora covers installation, biomass, 24-hour monitoring, UPS and maintenance.")}</p>
-        <label class="flex items-center gap-2 text-[14px] font-semibold whitespace-nowrap">${L("Tarif ilustrasi Rp", "Illustrative rate Rp")} <input type="number" step="10" min="0" class="field w-24 tnum" id="tariff" value="${S.settings.tariff}"> ${L("per ekor per siklus", "per bird per cycle")}</label>
+        <label data-title class="flex items-center gap-2 text-[14px] font-semibold whitespace-nowrap">${L("Tarif ilustrasi Rp", "Illustrative rate Rp")} <input type="number" step="10" min="0" class="field w-24 tnum" id="tariff" value="${S.settings.tariff}"> ${L("per ekor per siklus", "per bird per cycle")}</label>
       </div>
       <section id="mt-kpi" class="mt-4"></section>
       <section class="mt-5 card overflow-hidden">${sectionHead(L("Kontrak dan tagihan siklus berjalan", "Contracts and invoices, current cycle"))}
@@ -536,7 +536,7 @@ const PageMitra = {
         ${note(L("Contoh tagihan untuk demo, bukan dokumen resmi.", "Sample invoice for the demo, not an official document."), "mt-3")}`,
       footer: `<button class="btn btn-outline" data-close>${L("Tutup", "Close")}</button><button class="btn btn-primary" data-send>${ic("message-circle", "w-4 h-4")}${L("Kirim lewat WhatsApp", "Send on WhatsApp")}</button>`,
       onMount: (el) => $("[data-send]", el).addEventListener("click", () => {
-        sendBot(u.id, () => L(`🧾 *TAGIHAN KALORA · ${no}*\nLayanan panas ${iw("brooding")} ${num(u.pop)} ekor × ${rp(S.settings.tariff)}\nTotal: *${rp(amt)}*\nSilakan transfer ke rekening Kalora (demo). Balas *TAGIHAN* untuk cek status.`, `🧾 *KALORA INVOICE · ${no}*\nBrooding heat service ${num(u.pop)} birds × ${rp(S.settings.tariff)}\nTotal: *${rp(amt)}*\nPlease transfer to the Kalora account (demo). Reply *TAGIHAN* to check status.`), S.now, "tagihan_siklus");
+        sendBot(u.id, () => L(`🧾 *TAGIHAN KALORA, ${no}*\nLayanan panas ${iw("brooding")} ${num(u.pop)} ekor × ${rp(S.settings.tariff)}\nTotal: *${rp(amt)}*\nSilakan transfer ke rekening Kalora (demo). Balas *TAGIHAN* untuk cek status.`, `🧾 *KALORA INVOICE, ${no}*\nBrooding heat service ${num(u.pop)} birds × ${rp(S.settings.tariff)}\nTotal: *${rp(amt)}*\nPlease transfer to the Kalora account (demo). Reply *TAGIHAN* to check status.`), S.now, "tagihan_siklus");
         closeModal(); toast(L(`Tagihan ${no} terkirim ke WhatsApp ${u.peternak}`, `Invoice ${no} sent to ${u.peternak} on WhatsApp`), { tone: "wa", icon: "message-circle", action: () => go(`#/whatsapp/${u.id}`) });
       }),
     });
@@ -551,7 +551,7 @@ const PageMitra = {
       { label: L("Sudah dibayar", "Paid so far"), icon: "wallet", iconTone: "t-green", value: rp(paid), sub: L(`${Math.round((paid / (tot || 1)) * 100)}% dari total`, `${Math.round((paid / (tot || 1)) * 100)}% of total`) },
     ]);
     $("#mt-body").innerHTML = S.units.map((u) => `<tr class="hover:bg-muted">
-      <td class="td pl-5"><button class="font-semibold hover:underline" data-mt="unit" data-unit="${u.id}">${u.mitra}</button><div class="text-[13px] text-faint">${u.id} · ${u.peternak} · ${u.kota}</div></td>
+      <td class="td pl-5"><button class="font-semibold hover:underline" data-mt="unit" data-unit="${u.id}">${u.mitra}</button><div class="text-[13px] text-faint">${u.id}, ${u.peternak}, ${u.kota}</div></td>
       <td class="td text-body tnum">${u.wa}</td><td class="td tnum">${num(u.pop)} ${L("ekor", "birds")}</td><td class="td">${startLabel(u)} (${L("hari ke-", "day ")}${ageAt(u, S.now)})</td>
       <td class="td tnum font-semibold">${rp(u.pop * S.settings.tariff)}</td><td class="td"><span class="chip ${PAY[u.pay].tone}">${PAY[u.pay].label()}</span></td>
       <td class="td pr-4"><div class="flex justify-end gap-1.5"><button class="btn btn-outline btn-sm" data-mt="inv" data-unit="${u.id}">${ic("receipt", "w-4 h-4")}${L("Lihat tagihan", "View invoice")}</button>${u.pay !== "lunas" ? `<button class="btn btn-ghost btn-sm" data-mt="paid" data-unit="${u.id}">${L("Tandai lunas", "Mark paid")}</button>` : ""}</div></td></tr>`).join("");
@@ -566,11 +566,17 @@ const PageWA = {
   cmds: () => [["STATUS", L("Kondisi kandang saat ini", "House conditions now")], ["SUHU", L("Suhu dan tren 3 jam", "Temperature and 3-hour trend")], ["HOPPER", L("Sisa bahan bakar", "Fuel left")], ["ISI", L(`Konfirmasi ${it("hopper")} sudah diisi`, "Confirm the hopper was refilled")], ["LAPOR", L("Ringkasan harian", "Daily summary")], ["TAGIHAN", L("Status tagihan siklus", "Cycle invoice status")], ["BANTU", L("Minta teknisi (membuat tiket)", "Ask for a technician (creates a ticket)")], ["MENU", L("Daftar perintah", "Command list")]],
   mount(el, arg) {
     if (arg && unitById(arg)) { this.unit = arg; this.screen = "chat"; }
-    const flow = [["cpu", L("Sensor dan ESP32", "Sensors and ESP32")], ["radio-tower", "MQTT (TLS)"], ["server", L("Kalora Cloud, aturan peringatan", "Kalora Cloud, alert rules")], ["message-circle", "WhatsApp Business API"], ["smartphone", L("HP peternak", "Farmer's phone")]];
+    const flow = [
+      ["cpu", L("Sensor Dan ESP32", "Sensors and ESP32")],
+      ["radio-tower", "MQTT (TLS)"],
+      ["server", "Kalora Cloud", L("Aturan peringatan", "Alert rules")],
+      ["message-circle", "WhatsApp", "Business API"],
+      ["smartphone", L("HP Peternak", "Farmer’s Phone")],
+    ];
     el.innerHTML = wrap(`<div class="grid grid-cols-1 xl:grid-cols-[auto_1fr] gap-8 items-start">
       <section class="flex flex-col items-center gap-3">
         <label class="w-full max-w-[380px]"><span class="label">${L("Lihat sebagai peternak atau anak kandang", "View as a farmer or farmhand")}</span>
-          <select class="field" id="wa-unit">${S.units.map((u) => `<option value="${u.id}">${u.anak} (${L("anak kandang", "farmhand")}) · ${u.id} ${u.mitra}</option>`).join("")}</select></label>
+          <select class="field" id="wa-unit">${S.units.map((u) => `<option value="${u.id}">${u.anak} (${L("anak kandang", "farmhand")}), ${u.id} ${u.mitra}</option>`).join("")}</select></label>
         <div class="phone"><span class="hw power"></span><span class="hw vol1"></span><span class="hw vol2"></span><div class="screen" id="wa-screen"></div></div>
         ${note(L("Simulasi tampilan WhatsApp di iPhone peternak. Implementasi nyata memakai WhatsApp Business Platform dengan template pesan yang disetujui.", "Simulated WhatsApp on the farmer's iPhone. The real build uses the WhatsApp Business Platform with approved message templates."), "text-center max-w-[380px]")}
       </section>
@@ -581,8 +587,12 @@ const PageWA = {
           <div class="mt-2 flex flex-col sm:flex-row gap-2"><input class="field" id="wa-ops" placeholder="${L("Contoh: Pak, teknisi kami datang jam 10 untuk kalibrasi sensor.", "Example: Our technician arrives at 10 to calibrate the sensors.")}"><button class="btn btn-primary" id="wa-ops-send">${ic("send", "w-4 h-4")}${L("Kirim", "Send")}</button></div></div>
         <div class="card overflow-hidden">${sectionHead(L("Log notifikasi WhatsApp", "WhatsApp alert log"), `<span class="text-[13.5px] text-faint" id="wa-log-count"></span>`)}
           <div class="overflow-x-auto border-t border-line max-h-[340px] overflow-y-auto"><table class="w-full min-w-[580px]"><thead class="sticky top-0 bg-surface"><tr><th class="th pl-5">${L("Waktu", "Time")}</th><th class="th">Unit</th><th class="th">${L("Penerima", "Recipient")}</th><th class="th">Template</th><th class="th pr-4">Status</th></tr></thead><tbody id="wa-log" class="divide-y divide-line"></tbody></table></div></div>
-        <div><h3 class="h-sec">${L("Alur data notifikasi", "Alert data flow")}</h3>
-          <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2 text-[14.5px] font-semibold text-body">${flow.map(([ico, l], i) => `<span class="flex items-center gap-1.5">${ic(ico, "w-[18px] h-[18px] text-brand")}${l}</span>${i < flow.length - 1 ? ic("arrow-right", "w-4 h-4 text-faint") : ""}`).join("")}</p>
+        <div class="alert-flow"><h3 class="h-sec">${L("Alur data notifikasi", "Alert data flow")}</h3>
+          <ol>${flow.map(([icon, label, detail], i) => `
+            <li>${ic(icon, "text-brand")}
+              <span>${label}${detail ? ` <small>${detail}</small>` : ""}</span>
+              ${i < flow.length - 1 ? ic("arrow-right", "flow-arrow text-faint") : ""}
+            </li>`).join("")}</ol>
           ${note(L("Target waktu dari kejadian di kandang sampai pesan terkirim adalah di bawah 1 menit (asumsi rancangan).", "The target from a barn event to a sent message is under 1 minute (design assumption)."), "mt-2")}</div>
       </section></div>`);
     $("#wa-unit").value = this.unit;
@@ -625,14 +635,14 @@ const PageWA = {
     const status = `<span class="island"></span><div class="sb"><span class="sb-time">${hhmm(S.now)}</span><span class="flex items-center gap-1.5">${ic("signal", "w-[17px] h-[17px]")}${ic("wifi", "w-[17px] h-[17px]")}${ic("battery-full", "w-[22px] h-[22px]")}</span></div>`;
     if (this.screen === "list") {
       scr.innerHTML = `${status}<div class="wa-h px-4"><span class="text-[22px] font-bold flex-1">WhatsApp</span>${ic("camera", "w-[22px] h-[22px]")}<span class="w-4"></span>${ic("search", "w-[22px] h-[22px]")}<span class="w-4"></span>${ic("ellipsis", "w-[22px] h-[22px]")}</div>
-        <div class="flex-1 overflow-y-auto wa-list"><div class="px-4 py-2 text-[13px]" style="color:var(--wa-meta)">${L("Mode demo: semua kandang ditampilkan", "Demo mode: all houses are shown")}</div>${S.units.map((x) => { const last = waChat(x.id).slice(-1)[0]; const n = S.waUnread[x.id] || 0; return `<button class="wa-list-item" data-wa-open="${x.id}"><span class="wa-av">K</span><span class="row flex-1 min-w-0 pb-2.5"><span class="flex justify-between gap-2"><b class="t1 font-medium text-[16px] truncate">Kalora Bot · ${L("Kandang", "House")} ${x.kandang}</b><span class="text-[12.5px] ${n ? "text-[#25D366] font-semibold" : "t2"}">${last ? hhmm(last.t) : ""}</span></span><span class="flex justify-between gap-2"><span class="t2 text-[14.5px] truncate">${last ? esc(strip(tx(last.text)).replace(/[*_]/g, "").split("\n")[0]) : ""}</span>${n ? `<span class="min-w-5 h-5 px-1 rounded-full bg-[#25D366] text-white text-[12px] font-bold grid place-items-center">${n}</span>` : ""}</span></span></button>`; }).join("")}</div><div class="navbar light"><i></i></div>`;
+        <div class="flex-1 overflow-y-auto wa-list"><div class="px-4 py-2 text-[13px]" style="color:var(--wa-meta)">${L("Mode demo: semua kandang ditampilkan", "Demo mode: all houses are shown")}</div>${S.units.map((x) => { const last = waChat(x.id).slice(-1)[0]; const n = S.waUnread[x.id] || 0; return `<button class="wa-list-item" data-wa-open="${x.id}"><span class="wa-av">K</span><span class="row flex-1 min-w-0 pb-2.5"><span class="flex justify-between gap-2"><b class="t1 font-medium text-[16px] truncate">Kalora Bot ${L("Kandang", "House")} ${x.kandang}</b><span class="text-[12.5px] ${n ? "text-[#25D366] font-semibold" : "t2"}">${last ? hhmm(last.t) : ""}</span></span><span class="flex justify-between gap-2"><span class="t2 text-[14.5px] truncate">${last ? esc(strip(tx(last.text)).replace(/[*_]/g, "").split("\n")[0]) : ""}</span>${n ? `<span class="min-w-5 h-5 px-1 rounded-full bg-[#25D366] text-white text-[12px] font-bold grid place-items-center">${n}</span>` : ""}</span></span></button>`; }).join("")}</div><div class="navbar light"><i></i></div>`;
       scr.onclick = (e) => { const b = e.target.closest("[data-wa-open]"); if (b) { this.unit = b.dataset.waOpen; $("#wa-unit").value = this.unit; this.screen = "chat"; this.renderPhone(); } };
       return;
     }
     S.waUnread[this.unit] = 0; updateChrome();
     scr.innerHTML = `${status}
       <div class="wa-h"><button class="p-1" data-wa="back" aria-label="${L("Kembali ke daftar chat", "Back to chat list")}">${ic("arrow-left", "w-[22px] h-[22px]")}</button><span class="wa-av mr-1.5">K</span>
-        <div class="min-w-0 flex-1"><div class="wa-name">Kalora Bot · ${L("Kandang", "House")} ${u.kandang} ${this.verified}</div><div class="wa-sub">${this.typing ? L("mengetik…", "typing…") : L("Layanan pemantauan otomatis", "Automatic monitoring service")}</div></div>
+        <div class="min-w-0 flex-1"><div class="wa-name">Kalora Bot ${L("Kandang", "House")} ${u.kandang} ${this.verified}</div><div class="wa-sub">${this.typing ? L("mengetik…", "typing…") : L("Layanan pemantauan otomatis", "Automatic monitoring service")}</div></div>
         <div class="flex items-center gap-4 pr-2">${ic("phone", "w-5 h-5")}${ic("ellipsis-vertical", "w-5 h-5")}</div></div>
       <div class="chat" id="wa-chat">${this.bubbles(this.unit)}</div>
       <div class="wa-quick">${["STATUS", "SUHU", "HOPPER", "ISI", "BANTU", "MENU"].map((c) => `<button data-q="${c}">${c}</button>`).join("")}</div>
@@ -662,20 +672,24 @@ const PageSettings = {
     const st = S.settings;
     const num_ = (k, l, unit, step = 1) => `<label><span class="label">${l}</span><div class="flex items-center gap-2"><input type="number" step="${step}" class="field tnum" data-set="${k}" value="${st[k]}"><span class="text-[13.5px] text-faint w-12">${unit}</span></div></label>`;
     const notif = [["daya", L("Info daya (PLN padam atau normal, baterai)", "Power info (outage or restored, battery)")], ["co", L("Peringatan gas CO dan auto-cutoff", "CO warnings and auto-cutoff")], ["hopper", L(`Pengingat isi ulang ${it("hopper")}`, "Hopper refill reminders")], ["suhu", L("Suhu di luar batas aman", "Temperature outside safe limits")], ["offline", L(`Perangkat ${it("offline")}`, "Device offline")], ["logistik", L("Info pengiriman biomassa", "Biomass delivery info")], ["tagihan", L("Tagihan dan pembayaran", "Invoices and payments")]];
-    el.innerHTML = wrap(`<div class="grid grid-cols-1 xl:grid-cols-2 gap-x-10 gap-y-8">
-      <section><h3 class="h-sec">${L("Tampilan", "Appearance")}</h3><p class="text-[13.5px] text-faint">${L("Tersimpan di browser ini.", "Saved in this browser.")}</p>
-        <div class="mt-3 flex flex-wrap items-center gap-x-8 gap-y-3">
-          <div><span class="label">${L("Bahasa", "Language")}</span><div class="seg"><button data-action="lang" data-v="id" aria-pressed="${LANG === "id"}">Bahasa Indonesia</button><button data-action="lang" data-v="en" aria-pressed="${LANG === "en"}">English</button></div></div>
-          <div><span class="label">${L("Mode", "Mode")}</span><div class="seg"><button data-theme="light" aria-pressed="${UI.theme !== "dark"}">${ic("sun", "w-4 h-4 inline -mt-0.5 mr-1")}${L("Terang", "Light")}</button><button data-theme="dark" aria-pressed="${UI.theme === "dark"}">${ic("moon", "w-4 h-4 inline -mt-0.5 mr-1")}${L("Malam", "Dark")}</button></div></div>
-        </div></section>
-      <section><h3 class="h-sec">${L("Ambang peringatan", "Alert thresholds")}</h3><p class="text-[13.5px] text-faint">${L("Berlaku untuk semua unit dan dikirim ke perangkat sebagai konfigurasi.", "Applies to all units and is sent to the devices as configuration.")}</p>
-        <div class="mt-3 grid grid-cols-2 gap-4">${num_("coWarn", L("CO waspada", "CO caution"), "ppm", 0.5)}${num_("coCutoff", "CO auto-cutoff", "ppm", 0.5)}${num_("hopperWarn", L(`${it("Hopper")} menipis`, "Hopper low"), "%")}${num_("hopperCrit", L(`${it("Hopper")} kritis`, "Hopper critical"), "%")}${num_("batteryWarn", L("Baterai UPS rendah", "UPS battery low"), "%")}${num_("offlineMin", L(`${it("Offline")} setelah`, "Offline after"), L("menit", "min"))}</div></section>
-      <section><h3 class="h-sec">${L("Notifikasi WhatsApp ke peternak", "WhatsApp alerts to farmers")}</h3><p class="text-[13.5px] text-faint">${L("Jenis pesan otomatis yang dikirim bot.", "Kinds of automatic messages the bot sends.")}</p>
-        <div class="mt-2 divide-y divide-line">${notif.map(([k, l]) => `<label class="flex items-center justify-between gap-3 py-3 text-[14.5px]"><span>${l}</span><input type="checkbox" class="w-[18px] h-[18px] accent-[#16A34A]" data-notif="${k}" ${st.notify[k] ? "checked" : ""}></label>`).join("")}</div></section>
-      <section><h3 class="h-sec">${L("Rentang suhu per umur DOC (°C)", "Temperature range by chick age (°C)")}</h3><p class="text-[13.5px] text-faint">${L("Ideal adalah sasaran kendali otomatis. Aman adalah batas peringatan. Sesuaikan dengan pedoman yang dipakai di proposal.", "Ideal is the automatic control target. Safe is the alert limit. Match it to the guideline used in the proposal.")}</p>
-        <div class="overflow-x-auto mt-2"><table class="w-full min-w-[480px]"><thead><tr><th class="th pl-0">${L("Umur DOC", "Chick age")}</th><th class="th">${L("Ideal min", "Ideal min")}</th><th class="th">${L("Ideal maks", "Ideal max")}</th><th class="th">${L("Aman min", "Safe min")}</th><th class="th">${L("Aman maks", "Safe max")}</th></tr></thead><tbody class="divide-y divide-line">
-        ${st.bands.map((b, i) => `<tr><td class="td pl-0 font-semibold">${L("Hari", "Day")} ${b.from}–${b.to}</td>${["idealMin", "idealMax", "safeMin", "safeMax"].map((k) => `<td class="td"><input type="number" step="0.5" class="field w-24 tnum" data-band="${i}" data-k="${k}" value="${b[k]}"></td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
-      <section class="xl:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-line">
+    el.innerHTML = wrap(`<div class="settings-columns">
+      <div class="settings-group">
+        <section><h3 class="h-sec">${L("Tampilan", "Appearance")}</h3><p class="text-[13.5px] text-faint">${L("Tersimpan di browser ini.", "Saved in this browser.")}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <div><span class="label">${L("Bahasa", "Language")}</span><div class="seg"><button data-action="lang" data-v="id" aria-pressed="${LANG === "id"}">Bahasa Indonesia</button><button data-action="lang" data-v="en" aria-pressed="${LANG === "en"}">English</button></div></div>
+            <div><span class="label">${L("Mode", "Mode")}</span><div class="seg"><button data-theme="light" aria-pressed="${UI.theme !== "dark"}">${ic("sun", "w-4 h-4 inline -mt-0.5 mr-1")}${L("Terang", "Light")}</button><button data-theme="dark" aria-pressed="${UI.theme === "dark"}">${ic("moon", "w-4 h-4 inline -mt-0.5 mr-1")}${L("Malam", "Dark")}</button></div></div>
+          </div></section>
+        <section><h3 class="h-sec">${L("Notifikasi WhatsApp ke peternak", "WhatsApp alerts to farmers")}</h3><p class="text-[13.5px] text-faint">${L("Jenis pesan otomatis yang dikirim bot.", "Kinds of automatic messages the bot sends.")}</p>
+          <div class="mt-2 divide-y divide-line">${notif.map(([k, l]) => `<label class="flex items-center justify-between gap-3 py-3 text-[14.5px]"><span>${l}</span><input type="checkbox" class="w-[18px] h-[18px] accent-[#16A34A]" data-notif="${k}" ${st.notify[k] ? "checked" : ""}></label>`).join("")}</div></section>
+      </div>
+      <div class="settings-group">
+        <section><h3 class="h-sec">${L("Ambang peringatan", "Alert thresholds")}</h3><p class="text-[13.5px] text-faint">${L("Berlaku untuk semua unit dan dikirim ke perangkat sebagai konfigurasi.", "Applies to all units and is sent to the devices as configuration.")}</p>
+          <div class="mt-3 grid grid-cols-2 gap-4">${num_("coWarn", L("CO waspada", "CO caution"), "ppm", 0.5)}${num_("coCutoff", "CO auto-cutoff", "ppm", 0.5)}${num_("hopperWarn", L(`${it("Hopper")} menipis`, "Hopper low"), "%")}${num_("hopperCrit", L(`${it("Hopper")} kritis`, "Hopper critical"), "%")}${num_("batteryWarn", L("Baterai UPS rendah", "UPS battery low"), "%")}${num_("offlineMin", L(`${it("Offline")} setelah`, "Offline after"), L("menit", "min"))}</div></section>
+        <section><h3 class="h-sec">${L("Rentang suhu per umur DOC (°C)", "Temperature range by chick age (°C)")}</h3><p class="text-[13.5px] text-faint">${L("Ideal adalah sasaran kendali otomatis. Aman adalah batas peringatan. Sesuaikan dengan pedoman yang dipakai di proposal.", "Ideal is the automatic control target. Safe is the alert limit. Match it to the guideline used in the proposal.")}</p>
+          <div class="overflow-x-auto mt-2"><table class="w-full min-w-[480px]"><thead><tr><th class="th pl-0">${L("Umur DOC", "Chick age")}</th><th class="th">${L("Ideal min", "Ideal min")}</th><th class="th">${L("Ideal maks", "Ideal max")}</th><th class="th">${L("Aman min", "Safe min")}</th><th class="th">${L("Aman maks", "Safe max")}</th></tr></thead><tbody class="divide-y divide-line">
+          ${st.bands.map((b, i) => `<tr><td class="td pl-0 font-semibold">${L("Hari", "Day")} ${b.from}–${b.to}</td>${["idealMin", "idealMax", "safeMin", "safeMax"].map((k) => `<td class="td"><input type="number" step="0.5" class="field w-24 tnum" data-band="${i}" data-k="${k}" value="${b[k]}"></td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
+      </div>
+      <section class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-line">
         <div><h3 class="h-sec">${L("Data demo", "Demo data")}</h3><p class="text-[13.5px] text-faint">${L(`Pengaturan tersimpan di browser ini. Reset mengembalikan semua data simulasi ke awal (${hhmm(START_MIN)} WIB).`, `Settings are saved in this browser. Reset returns all simulated data to the start (${hhmm(START_MIN)} WIB).`)}</p></div>
         <div class="flex flex-wrap gap-2"><button class="btn btn-outline" data-s="default">${ic("undo-2", "w-4 h-4")}${L("Kembalikan pengaturan awal", "Restore default settings")}</button><button class="btn btn-danger" data-s="reset">${ic("rotate-ccw", "w-4 h-4")}${L("Reset data demo", "Reset demo data")}</button></div></section></div>`);
     el.oninput = (e) => {
@@ -707,7 +721,7 @@ function route() {
   S.route = id; current = PAGES[id];
   const meta = NAV.find((n) => n.id === id);
   $("#page-title").textContent = navTitle(meta); $("#page-sub").textContent = strip(meta.sub());
-  document.title = `${meta.label()} · Kalora Demo`;
+  document.title = `${meta.label()} | Kalora Demo`;
   $$("[data-nav]").forEach((a) => (a.dataset.nav === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   p.scrollTop = 0;
   p.classList.toggle("overflow-hidden", id === "peta");
@@ -763,7 +777,7 @@ function bindShell() {
     if (!q) { res.classList.add("hidden"); return; }
     const units = S.units.filter((u) => `${u.id} ${u.mitra} ${u.kota} ${u.peternak} ${u.anak}`.toLowerCase().includes(q));
     const pages = NAV.filter((n) => n.label().toLowerCase().includes(q));
-    res.innerHTML = [...units.map((u) => `<button class="w-full text-left px-3 py-2.5 hover:bg-muted flex items-center gap-2" data-sr-unit="${u.id}">${ic("warehouse", "w-4 h-4 text-faint")}<span class="min-w-0"><b class="text-[14px]">${u.id}</b> <span class="text-[13.5px] text-soft">${u.mitra} · ${u.kota}</span></span></button>`),
+    res.innerHTML = [...units.map((u) => `<button class="w-full text-left px-3 py-2.5 hover:bg-muted flex items-center gap-2" data-sr-unit="${u.id}">${ic("warehouse", "w-4 h-4 text-faint")}<span class="min-w-0"><b class="text-[14px]">${u.id}</b> <span class="text-[13.5px] text-soft">${u.mitra}, ${u.kota}</span></span></button>`),
       ...pages.map((n) => `<a href="#/${n.id}" class="w-full px-3 py-2.5 hover:bg-muted flex items-center gap-2 text-[14px]">${ic(n.icon, "w-4 h-4 text-faint")}${L("Buka", "Open")} ${n.label()}</a>`)].join("") || `<div class="px-3 py-3 text-[14px] text-faint">${L("Tidak ditemukan.", "Nothing found.")}</div>`;
     res.classList.remove("hidden");
   };
