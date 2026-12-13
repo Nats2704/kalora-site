@@ -1,0 +1,70 @@
+/* Override gaya Kalora: teks hitam, kotak dikurangi. Dimuat setelah app.css. */
+
+/* 1. Teks penjelasan: hitam (tema terang saja; tema gelap tetap terbaca) */
+:root:not(.dark) {
+  --color-ink: #000;
+  --color-body: #0a0a0a;
+  --color-soft: #0a0a0a;
+  --color-faint: #1a1a1a;
+}
+:root:not(.dark) .chart-note,
+:root:not(.dark) .text-faint,
+:root:not(.dark) .text-soft,
+:root:not(.dark) .text-body { color: #0a0a0a; }
+
+/* 2. Kartu: tanpa kotak, hanya garis tipis di atas sebagai pemisah bagian */
+.card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Panel melayang (modal, popover, hasil pencarian) wajib solid supaya terbaca di atas halaman */
+.card.shadow-lg, .card.shadow-xl, .card.shadow-2xl, [role="dialog"].card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+/* 3. Deretan angka (statGrid): tanpa bingkai bulat dan sel kotak */
+.stat-grid {
+  gap: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--color-line) !important;
+  overflow: visible !important;
+}
+.stat-grid > * { background: transparent !important; padding-left: 0 !important; }
+.stat-grid > a:hover { background: var(--color-muted) !important; }
+
+/* 4. Latar warna lembut: dibuang, warna status cukup lewat teks dan ikon */
+.soft-green, .soft-red, .soft-orange, .soft-amber, .soft-sky { background: transparent; }
+
+/* 5. Judul bagian lebih tegas tanpa perlu kotak */
+.h-sec { font-size: 17px; letter-spacing: -0.01em; }
+
+/* 6. Peta: tile Esri dibuat gelap lewat filter saat tema gelap, dan dibuat lebih tenang di tema terang */
+:root:not(.dark) .leaflet-tile-pane { filter: saturate(.75) contrast(.95); }
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
+.leaflet-container { background: var(--color-page); }
+
+/* 7. Pengungkapan bertahap: teks penjelas disembunyikan, dibuka lewat ikon ⓘ */
+.info-src, #page-sub { display: none !important; }
+.info-btn {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+  margin-left: 6px; padding: 2px; border: 0; background: transparent; cursor: pointer;
+  color: var(--color-brand); border-radius: 999px; opacity: .55; transition: opacity .15s;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"], .info-btn:focus-visible { opacity: 1; }
+.info-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.info-btn.info-note { margin: 6px 0 0; padding: 2px 6px 2px 2px; font-size: 13px; font-weight: 600; }
+.info-pop {
+  position: fixed; z-index: 90; width: max-content; max-width: min(340px, calc(100vw - 24px));
+  padding: 12px 14px; font-size: 14px; line-height: 1.5; font-weight: 400;
+  color: var(--color-ink); background: var(--color-surface);
+  border: 1px solid var(--color-line-strong); border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08);
+}
