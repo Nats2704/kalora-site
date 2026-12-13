@@ -1,51 +1,132 @@
-/* Override gaya Kalora: teks hitam, kotak dikurangi. Dimuat setelah app.css. */
-
-/* 1. Teks penjelasan: hitam (tema terang saja; tema gelap tetap terbaca) */
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("vendor/dm-sans-latin-wght-normal.woff2") format("woff2");
+}
 :root:not(.dark) {
-  --color-ink: #000;
-  --color-body: #0a0a0a;
-  --color-soft: #0a0a0a;
-  --color-faint: #1a1a1a;
+  --color-ink: #172620;
+  --color-body: #34443d;
+  --color-soft: #485a52;
+  --color-faint: #64736b;
+  --color-page: #f6f8f6;
+  --color-muted: #f1f4f1;
+  --color-line: #e1e7e2;
+  --color-line-strong: #d7dfd9;
+  --color-brand: #116344;
+  --active: #e4f2e9;
+  --accent: #ec691e;
 }
-:root:not(.dark) .chart-note,
-:root:not(.dark) .text-faint,
-:root:not(.dark) .text-soft,
-:root:not(.dark) .text-body { color: #0a0a0a; }
-
-/* 2. Kartu: tanpa kotak, hanya garis tipis di atas sebagai pemisah bagian */
-.card {
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--color-line);
-  border-radius: 0;
-  box-shadow: none;
+:root {
+  --gutter: clamp(20px,2.3vw,40px);
 }
-/* Panel melayang (modal, popover, hasil pencarian) wajib solid supaya terbaca di atas halaman */
-.card.shadow-lg, .card.shadow-xl, .card.shadow-2xl, [role="dialog"].card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-2xl);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08);
+:root.dark {
+  --active: #183931;
+  --accent: #fb923c;
 }
+body { font-family: "DM Sans", system-ui, sans-serif; }
+.card, .stat-grid { border-radius: 14px; }
+.h-sec { font-size: 17px; font-weight: 700; letter-spacing: -.025em; }
+.seg { padding: 3px; }
+.seg > button { font-size: 12.5px; padding: 5px 11px; }
+.seg > button[aria-pressed=true] { color: var(--color-ink); }
+.chip { box-shadow: none; padding: 3px 9px; font-size: 12px; }
+.btn, .field { font-family: inherit; }
+.btn-heat { background: #ce4c0b; }
 
-/* 3. Deretan angka (statGrid): tanpa bingkai bulat dan sel kotak */
-.stat-grid {
-  gap: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  border-top: 1px solid var(--color-line) !important;
-  overflow: visible !important;
+/* Navigasi */
+#sidebar { width: 236px; }
+.wordmark {
+  display: flex; align-items: center; gap: 6px; padding: 0 21px;
+  height: 77px; flex: none; font-size: 28px; font-weight: 800;
+  letter-spacing: -.055em; color: var(--color-ink);
 }
-.stat-grid > * { background: transparent !important; padding-left: 0 !important; }
-.stat-grid > a:hover { background: var(--color-muted) !important; }
+.wordmark.compact { display: none; }
+#sidebar nav { padding: 0 14px 16px; }
+.nav-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .115em;
+  padding: 14px 13px 8px; color: var(--color-faint);
+}
+.nav-label:not(:first-child) { padding-top: 26px; }
+.nav-item { font-weight: 500; font-size: 14px; min-height: 44px; }
+.nav-item svg { stroke-width: 1.75; width: 19px; }
+.nav-item[aria-current=page] { background: var(--active); font-weight: 700; }
+.nav-item[data-nav=pengaturan] { margin-top: 24px; }
+.nav-item [data-badge] { font-size: 11px; min-width: 20px; height: 20px; }
+.landscape { width: 100%; margin-top: auto; opacity: .87; }
+.dark .landscape { opacity: .55; }
+@media(max-height: 825px) { .landscape { display: none; } }
+#topbar { padding: 0 var(--gutter); gap: 16px; height: 68px; }
+.search-box { width: min(32%, 360px); margin-right: auto; }
+#search { padding-left: 36px; font-size: 14px; background: var(--color-page); border-color: var(--color-line); }
+#search::placeholder { color: var(--color-faint); }
+#topbar kbd { background: var(--color-surface); font: 500 11px/20px "DM Sans", sans-serif; }
+#topbar [data-action=user] { color: var(--color-brand); background: var(--active); }
+#bell-badge { font-size: 10px; min-width: 16px; height: 16px; }
+.sim-controls, .sim-time { display: flex; align-items: center; gap: 10px; }
+.sim-controls { padding-right: 18px; border-right: 1px solid var(--color-line); }
+.sim-time { order: -1; }
+#sim-speed { order: -1; font-size: 13px; color: var(--color-soft); }
+#sim-speed::before {
+  content: ""; display: inline-block; vertical-align: 2px; margin-right: 9px; width: 7px; height: 7px;
+  background: #17975e; border-radius: 50%; box-shadow: 0 0 0 4px #17975e18;
+}
+.paused #sim-speed::before { background: var(--accent); box-shadow: none; }
+#run-btn { border: 1px solid var(--color-line); border-radius: 50%; height: 28px; width: 28px; }
+#run-btn svg { width: 13px; fill: currentColor; }
+.page-heading {
+  display: flex; align-items: center; gap: 10px; padding: 25px var(--gutter) 20px;
+  max-width: 1600px; width: 100%; margin: 0 auto;
+}
+#page-title { font-size: 28px; letter-spacing: -.04em; line-height: 1.25; white-space: normal; }
+#page-title .info-btn { vertical-align: 1px; }
+.page-heading .btn { font-size: 13.5px; padding: 10px 15px; }
+#page > .mx-auto { padding: 0 var(--gutter) 28px; }
 
-/* 4. Latar warna lembut: dibuang, warna status cukup lewat teks dan ikon */
-.soft-green, .soft-red, .soft-orange, .soft-amber, .soft-sky { background: transparent; }
-
-/* 5. Judul bagian lebih tegas tanpa perlu kotak */
-.h-sec { font-size: 17px; letter-spacing: -0.01em; }
-
+/* Ringkasan */
+#kpis .stat-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+#kpis .stat-grid > * { padding: 19px 21px; position: relative; }
+#kpis .ttl { font-size: 14px; font-weight: 600; color: var(--color-body); }
+#kpis .tnum { font-size: 32px; font-weight: 700; letter-spacing: -.045em; margin-top: 9px; }
+#kpis .tnum :is(small,span) { font-size: 16px; font-weight: 500; color: var(--color-faint); letter-spacing: -.02em; }
+#kpis .mt-1 { font-size: 13px; }
+.monitor { margin: 20px 0; display: grid; grid-template-columns: minmax(0,2fr) minmax(335px,1fr); gap: 20px; }
+.temperature { display: flex; flex-direction: column; min-width: 0; }
+.chart-head, .chart-tools, .chart-key, .chart-key span, .alert-panel a {
+  display: flex; align-items: center; gap: 9px;
+}
+.chart-head { padding: 18px 20px; justify-content: space-between; flex-wrap: wrap; }
+#chart-unit { width: auto; padding: 6px 9px; font-size: 13px; font-weight: 500; }
+.plot { position: relative; height: 235px; flex: 1 0 235px; margin: 0 17px; }
+.chart-key {
+  justify-content: center; gap: 8px 22px; flex-wrap: wrap;
+  color: var(--color-soft); padding: 14px 12px 19px; font-size: 12.5px;
+}
+.chart-key span { gap: 6px; }
+.chart-key span::before { content: ""; width: 16px; height: 3px; background: var(--accent); border-radius: 2px; }
+.chart-key span:nth-child(2)::before { background: #45b7844d; height: 10px; }
+.chart-key span:nth-child(3)::before { background: none; height: 0; border-top: 2px dashed #94a3b8; }
+.chart-key span:nth-child(4)::before { background: #f59e0b50; height: 10px; }
+.alert-panel { display: flex; flex-direction: column; }
+.alert-panel > div:first-child, .fleet > div:first-child { padding-block: 18px; }
+.alert-panel a { font-size: 13px; gap: 4px; }
+#active-alerts { max-height: 322px; }
+.alert-entry { padding: 21px 19px; }
+.alert-icon { display: grid; place-items: center; flex: none; border-radius: 50%; width: 34px; height: 34px; }
+.alert-entry .mt-0\.5 { margin-top: 6px; }
+.alert-entry .mt-2 { margin-top: 13px; }
+.alert-entry .btn { font-size: 12.5px; padding: 6px 10px; }
+.alert-entry [data-aa=open] { color: var(--color-brand); }
+.fleet table { min-width: 945px; }
+.fleet .th { font-size: 12.5px; color: var(--color-soft); background: var(--color-page); }
+.fleet :is(.th,.td) { padding-inline: 10px; }
+.fleet :is(.th,.td):first-child { padding-left: 20px; }
+.fleet .td { font-size: 13.5px; padding-block: 11px; }
+.fleet small { display: block; font-size: 12.5px; color: var(--color-faint); }
+.fleet tr[data-unit]:not(:hover) { background: transparent; }
+.fleet .icon-btn { width: 30px; height: 32px; }
+.fleet .h-2 { height: 6px; }
+.fleet .bg-emerald-500 { background: #21966a; }
 /* 6. Peta: tile Esri dibuat gelap lewat filter saat tema gelap, dan dibuat lebih tenang di tema terang */
 :root:not(.dark) .leaflet-tile-pane { filter: saturate(.75) contrast(.95); }
 .dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); }
@@ -67,4 +148,97 @@
   color: var(--color-ink); background: var(--color-surface);
   border: 1px solid var(--color-line-strong); border-radius: 12px;
   box-shadow: 0 12px 40px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* Tablet dan ponsel */
+#sidebar .nav-item { gap: 8px; padding-inline: 9px; font-size: 13.5px; letter-spacing: -.015em; }
+@media (min-height: 740px) and (max-height: 825px) {
+  .landscape { display: block; }
+  .nav-item { min-height: 38px; padding-block: 7px; }
+  .nav-label:not(:first-child) { padding-top: 14px; }
+}
+@media (max-width: 1240px) {
+  #topbar { gap: 9px; }
+  #topbar kbd { display: none; }
+  #search { padding-right: 8px; }
+  #kpis .stat-grid > * { padding: 15px; }
+  .monitor { grid-template-columns: minmax(0,1fr) 320px; gap: 15px; }
+  .chart-tools { width: 100%; }
+  #chart-unit { flex: 1; min-width: 0; }
+  .chart-key { gap: 6px 13px; font-size: 12px; }
+  .alert-entry { padding: 17px 14px; }
+  .alert-entry .btn { padding: 5px 7px; }
+  #active-alerts { max-height: 360px; }
+}
+@media (max-width: 820px), (min-width: 1024px) and (max-width: 1100px) {
+  .monitor { grid-template-columns: minmax(0,1fr); }
+  #kpis .stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .search-box { display: none; }
+  .wordmark.compact { display: flex; margin-right: auto; font-size: 22px; padding: 0; gap: 2px; height: auto; }
+}
+@media (min-width: 1024px) and (max-width: 1100px) {
+  .wordmark.compact { display: none; }
+  .search-box { display: block; }
+}
+@media (min-width: 906px) and (max-width: 1023px), (min-width: 1151px) and (max-width: 1330px) {
+  .fleet table { min-width: 0; }
+  .fleet :is(.th,.td) { padding-inline: 6px; font-size: 12.5px; }
+  .fleet .td:first-child { white-space: normal; }
+  .fleet .td:nth-child(6) > div { display: grid; grid-template-columns: 46px auto; gap: 1px 6px; }
+  .fleet .td:nth-child(6) .h-2 { width: 46px; }
+  .fleet .td:nth-child(6) span:last-child { grid-column: 1/-1; font-size: 12px; }
+}
+@media (max-width: 680px) {
+  :root { --gutter: 14px; }
+  #topbar { height: 57px; gap: 5px; padding: 0 10px; }
+  #topbar .icon-btn { width: 32px; height: 34px; }
+  #topbar [data-action=user] { width: 31px; height: 31px; font-size: 12px; }
+  #bell-pop { right: -34px; }
+  .sim-controls { border: none; padding: 0; gap: 5px; }
+  .sim-time { display: block; }
+  #sim-clock, #sim-speed { font-size: 11px; line-height: 1.35; }
+  #sim-speed { position: relative; }
+  #sim-speed::before { position: absolute; left: -12px; top: -4px; width: 6px; height: 6px; }
+  #topbar #run-btn { width: 25px; height: 25px; }
+  .page-heading { padding-block: 16px; gap: 6px; }
+  #page-title { font-size: 21px; }
+  #page-title .info-btn { vertical-align: middle; margin-left: 2px; }
+  .page-heading .btn { font-size: 12px; padding: 8px 10px; gap: 5px; }
+  .scenario-label { display: none; }
+  #kpis .stat-grid > * { padding: 13px; }
+  #kpis .ttl { font-size: 13px; gap: 5px; }
+  #kpis .tnum { font-size: 26px; margin-top: 5px; }
+  #kpis .tnum :is(small,span) { font-size: 13px; }
+  #kpis .mt-1 { font-size: 12px; }
+  .monitor { margin: 14px 0; gap: 14px; }
+  .chart-head { padding: 15px; gap: 12px; }
+  .chart-tools { gap: 6px; }
+  #chart-unit { padding: 7px 4px; font-size: 12px; }
+  .seg > button { padding-inline: 8px; }
+  .plot { height: 195px; flex-basis: 195px; margin: 0 7px; }
+  .chart-key { display: grid; grid-template-columns: auto auto; gap: 8px 20px; }
+  .alert-panel > div:first-child, .fleet > div:first-child { padding: 14px; }
+  .alert-entry .btn { min-height: 34px; }
+}
+@media (max-width: 905px), (min-width: 1024px) and (max-width: 1150px) {
+  .fleet table, .fleet tbody { display: block; min-width: 0; }
+  .fleet thead { position: absolute; overflow: hidden; display: block; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .fleet tr[data-unit] {
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+    gap: 8px 12px; padding: 14px;
+  }
+  .fleet tr[data-unit] .td { padding: 0; white-space: normal; }
+  .fleet .td::before { display: block; content: attr(data-label); font-size: 11px; color: var(--color-faint); }
+  .fleet .td:first-child { grid-area: 1/1/2/-1; padding-right: 100px !important; }
+  .fleet .td:nth-child(7) { grid-area: 1/2; justify-self: end; }
+  .fleet .td:nth-child(2) { grid-area: 5/1; font-size: 12px; }
+  .fleet .td:nth-child(6) { grid-column: 1/-1; }
+  .fleet .td:nth-child(2)::before { content: "DOC"; display: inline; margin-right: 5px; }
+  .fleet .td:nth-child(8) { grid-area: 5/2; }
+  .fleet .icon-btn { width: 37px; height: 38px; }
+}
+@media (max-width: 365px) {
+  .wordmark.compact svg { display: none; }
+  #page-title { font-size: 19px; }
+  #kpis .stat-grid > * { padding: 11px; }
 }

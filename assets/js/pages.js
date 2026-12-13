@@ -30,32 +30,32 @@ const PageRingkasan = {
   mount(el) {
     el.innerHTML = wrap(`
       <section id="kpis"></section>
-      <section class="mt-5 grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <div class="card xl:col-span-2 flex flex-col">
-          <div class="px-5 pt-4 flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0"><h3 class="h-sec" id="chart-title"></h3>
-              <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-soft">
-                <span class="flex items-center gap-1.5"><span class="w-4 h-[3px] rounded bg-heat-600"></span>${L("Suhu aktual", "Actual temperature")}</span>
-                <span class="flex items-center gap-1.5"><span class="w-4 h-2.5 rounded-sm bg-emerald-500/25"></span>${L("Rentang ideal", "Ideal range")}</span>
-                <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-slate-400"></span>${L("Batas aman", "Safe limit")}</span>
-                <span class="flex items-center gap-1.5"><span class="w-4 h-2.5 rounded-sm bg-amber-500/30"></span>${L("PLN padam (UPS)", "Grid outage (UPS)")}</span>
-              </div></div>
-            <div class="flex items-center gap-2">
-              <select class="field w-auto" id="chart-unit">${S.units.map((u) => `<option value="${u.id}">${u.id} · ${u.kota}</option>`).join("")}</select>
+      <section class="monitor">
+        <div class="card temperature">
+          <div class="chart-head">
+            <h3 class="h-sec" id="chart-title">${L("Suhu ruang DOC", "Brooding temperature")}</h3>
+            <div class="chart-tools">
+              <select aria-label="${L("Pilih unit", "Choose unit")}" class="field" id="chart-unit">${S.units.map((u) => `<option value="${u.id}">${u.id} · ${u.kota}</option>`).join("")}</select>
               <div class="seg" id="chart-range"><button data-v="360">${L("6 jam", "6 h")}</button><button data-v="1440">${L("24 jam", "24 h")}</button></div>
             </div>
           </div>
-          <div class="relative h-[300px] lg:h-[330px] px-3 pb-3 mt-2"><canvas id="main-chart"></canvas></div>
+          <div class="plot"><canvas id="main-chart" role="img" aria-describedby="chart-title"></canvas></div>
+          <div class="chart-key">
+            <span>${L("Suhu aktual", "Actual temperature")}</span>
+            <span>${L("Rentang ideal", "Ideal range")}</span>
+            <span>${L("Batas aman", "Safe limit")}</span>
+            <span>${L("PLN padam", "Grid outage")}</span>
+          </div>
         </div>
-        <div class="card flex flex-col min-h-[320px]">
-          ${sectionHead(L("Perlu tindakan", "Needs action"), `<a href="#/notifikasi" class="text-[13.5px] font-semibold text-brand hover:underline">${L("Semua notifikasi", "All alerts")} →</a>`)}
+        <div class="card alert-panel">
+          ${sectionHead(L("Peringatan aktif", "Active alerts"), `<a href="#/notifikasi" class="text-[13.5px] font-semibold text-brand hover:underline">${L("Lihat semua", "View all")} ${ic("arrow-up-right")}</a>`)}
           <div id="active-alerts" class="flex-1 overflow-y-auto max-h-[340px] divide-y divide-line border-t border-line"></div>
         </div>
       </section>
-      <section class="mt-5 card overflow-hidden">
-        ${sectionHead(L("Status armada kandang pilot", "Pilot house fleet status"), `<div class="seg" id="fleet-filter"><button data-v="semua">${L("Semua unit", "All units")}</button><button data-v="tindakan">${L("Perlu tindakan", "Needs action")}</button></div>`)}
+      <section class="fleet card overflow-hidden">
+        ${sectionHead(L("Status kandang", "House status"), `<div class="seg" id="fleet-filter"><button data-v="semua">${L("Semua unit", "All units")}</button><button data-v="tindakan">${L("Perlu tindakan", "Needs action")}</button></div>`)}
         <div class="overflow-x-auto border-t border-line"><table class="w-full min-w-[1000px]">
-          <thead><tr><th class="th pl-5">${L("Unit dan mitra", "Unit and partner")}</th><th class="th">${L("Umur DOC", "Chick age")}</th><th class="th">${L("Suhu", "Temp")}</th><th class="th">${L("Gas CO", "CO")}</th><th class="th">${L("Sumber daya", "Power")}</th><th class="th">${L(`Sisa ${it("hopper")}`, "Hopper left")}</th><th class="th">Status</th><th class="th text-right pr-4">${L("Aksi", "Actions")}</th></tr></thead>
+          <thead><tr><th class="th pl-5">${L("Unit & mitra", "Unit & partner")}</th><th class="th">${L("Umur DOC", "Chick age")}</th><th class="th">${L("Suhu", "Temp")}</th><th class="th">${L("Gas CO", "CO")}</th><th class="th">${L("Sumber daya", "Power")}</th><th class="th">${L(`Isi hopper`, "Hopper left")}</th><th class="th">Status</th><th class="th text-right pr-4">${L("Aksi", "Actions")}</th></tr></thead>
           <tbody id="fleet-body" class="divide-y divide-line"></tbody></table></div>
       </section>
       <p class="mt-4 text-[13px] text-faint flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -91,7 +91,7 @@ const PageRingkasan = {
     $$("#chart-range [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === this.range)));
     $$("#fleet-filter [data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === this.filter)));
     const u = unitById($("#chart-unit").value);
-    $("#chart-title").textContent = L(`Suhu ruang DOC dan batas aman, ${this.range === 1440 ? "24 jam" : "6 jam"} terakhir · ${u.id}, ${u.kota}`, `Brooding temperature and safe limits, last ${this.range === 1440 ? "24 h" : "6 h"} · ${u.id}, ${u.kota}`);
+    $("#main-chart").setAttribute("aria-label", `${u.id}, ${u.kota} · ${this.range / 60} ${L("jam", "hours")}`);
   },
   renderKpis() {
     const us = S.units, on = us.filter((u) => u.online);
@@ -104,10 +104,10 @@ const PageRingkasan = {
     const inIdeal = on.filter((u) => { const b = bandNow(u); return u.temp >= b.idealMin && u.temp <= b.idealMax; }).length;
     const coSafe = maxCo < S.settings.coWarn;
     $("#kpis").innerHTML = statGrid([
-      { label: L("Unit aktif", "Active units"), icon: "warehouse", iconTone: "t-green", href: "#/peta", value: `${on.length}/${us.length} ${unitTxt(L("kandang", "houses"))}`, sub: L(`${normal} normal · ${us.length - normal} perlu tindakan`, `${normal} normal · ${us.length - normal} need action`) },
-      { label: L("Rata-rata suhu", "Average temperature"), icon: "thermometer", iconTone: "t-orange", value: `${dec(avgT)} ${unitTxt("°C")}`, sub: L(`${inIdeal} dari ${on.length} unit di rentang ideal`, `${inIdeal} of ${on.length} units in the ideal range`) },
-      { label: L("Keamanan gas CO", "CO safety"), icon: "shield-check", iconTone: coSafe ? "t-green" : "t-red", value: `${dec(avgCo)} ${unitTxt("ppm")}`, tone: coSafe ? "" : "t-red", sub: L(`${coSafe ? "Aman" : "Waspada"} · maks ${dec(maxCo)} ppm · cutoff ≥ ${S.settings.coCutoff}`, `${coSafe ? "Safe" : "Caution"} · max ${dec(maxCo)} ppm · cutoff ≥ ${S.settings.coCutoff}`) },
-      { label: L("Daya hibrida", "Hybrid power"), icon: "zap", iconTone: "t-amber", value: `${us.length - ups} ${unitTxt("PLN")} <span class="text-faint font-light">|</span> ${ups} ${unitTxt("UPS")}`, sub: L(`Baterai LiFePO4 rata-rata ${Math.round(avgBat)}%`, `LiFePO4 battery average ${Math.round(avgBat)}%`) },
+      { label: L("Unit aktif", "Active units"), icon: "warehouse", iconTone: "t-green", href: "#/peta", value: `${on.length}<small> / ${us.length}</small>`, sub: L(`${normal} normal · ${us.length - normal} perlu tindakan`, `${normal} normal · ${us.length - normal} need action`) },
+      { label: L("Suhu rata-rata", "Average temperature"), icon: "thermometer", iconTone: "t-orange", value: `${dec(avgT)} ${unitTxt("°C")}`, sub: L(`${inIdeal} dari ${on.length} unit bersuhu ideal`, `${inIdeal} of ${on.length} units in range`) },
+      { label: L("CO rata-rata", "Average CO"), icon: "shield-check", iconTone: coSafe ? "t-green" : "t-red", value: `${dec(avgCo)} ${unitTxt("ppm")}`, tone: coSafe ? "" : "t-red", sub: L(`${coSafe ? "Aman" : "Waspada"} · maks ${dec(maxCo)} ppm`, `${coSafe ? "Safe" : "Caution"} · max ${dec(maxCo)} ppm`) },
+      { label: L("Sumber daya", "Power source"), icon: "zap", iconTone: "t-amber", value: `${us.length - ups} ${unitTxt("PLN")} <small>·</small> ${ups} ${unitTxt("UPS")}`, sub: L(`Rata-rata baterai ${Math.round(avgBat)}%`, `Average battery ${Math.round(avgBat)}%`) },
     ]);
   },
   renderFleet() {
@@ -115,12 +115,12 @@ const PageRingkasan = {
     $("#fleet-body").innerHTML = list.map((u) => {
       const off = !u.online; const st = unitStatus(u);
       return `<tr class="hover:bg-muted cursor-pointer ${["hopper", "co"].includes(st.key) ? "soft-orange" : ["cutoff", "suhu", "mati", "offline"].includes(st.key) ? "soft-red" : ""}" data-unit="${u.id}">
-        <td class="td pl-5"><span class="font-semibold">${u.id}</span><span class="text-faint mx-1.5">·</span><span class="text-body">${u.mitra} (${u.kota})</span></td>
+        <td class="td pl-5"><span class="font-semibold">${u.id}</span><span class="text-faint mx-1.5">·</span>${u.kota}<small>${u.mitra}</small></td>
         <td class="td text-body">${L("Hari", "Day")} ${ageAt(u, S.now)}</td>
-        <td class="td tnum font-medium">${off ? dash : `${dec(u.temp)} °C`}</td>
-        <td class="td tnum ${u.co >= S.settings.coWarn ? "t-orange font-semibold" : "text-body"}">${off ? dash : `${dec(u.co)} ppm`}</td>
-        <td class="td text-body">${off ? `<span class="flex items-center gap-1.5 text-faint">${ic("wifi-off", "w-4 h-4")}${L("Terakhir", "Last")} ${hhmm(u.lastSeen)}</span>` : powerCell(u)}</td>
-        <td class="td">${hopperBar(u)}</td>
+        <td data-label='${L("Suhu","Temp")}' class="td tnum font-medium">${off ? dash : `${dec(u.temp)} °C`}</td>
+        <td data-label='CO' class="td tnum ${u.co >= S.settings.coWarn ? "t-orange font-semibold" : "text-body"}">${off ? dash : `${dec(u.co)} ppm`}</td>
+        <td data-label='${L("Sumber daya","Power")}' class="td text-body">${off ? `<span class="flex items-center gap-1.5 text-faint">${ic("wifi-off", "w-4 h-4")}${L("Terakhir", "Last")} ${hhmm(u.lastSeen)}</span>` : powerCell(u)}</td>
+        <td data-label='${L("Isi hopper","Hopper left")}' class="td">${hopperBar(u)}</td>
         <td class="td">${statusChip(u)}</td>
         <td class="td pr-4"><div class="flex justify-end gap-0.5">
           <button class="icon-btn w-9 h-9" data-row-act="chart" title="${L("Tampilkan di grafik", "Show on chart")}">${ic("chart-line", "w-4 h-4")}</button>
@@ -132,12 +132,12 @@ const PageRingkasan = {
   renderAlerts() {
     const act = S.alerts.filter((a) => a.status !== "selesai").slice(0, 8);
     $("#active-alerts").innerHTML = act.map((a) => `
-      <div class="px-5 py-3.5">
-        <div class="flex items-start gap-3"><span class="mt-0.5 ${SEV[a.sev].text}">${ic(SEV[a.sev].icon, "w-[18px] h-[18px]")}</span>
+      <div class="alert-entry">
+        <div class="flex items-start gap-3"><span class="alert-icon ${SEV[a.sev].text} ${SEV[a.sev].soft}">${ic(SEV[a.sev].icon, "w-[18px] h-[18px]")}</span>
           <div class="min-w-0 flex-1"><div class="text-[14.5px] font-semibold leading-snug">${tx(a.title)}</div>
             <div class="text-[13px] text-faint mt-0.5 flex flex-wrap items-center gap-x-2">${hhmm(a.t)} WIB · <span class="chip ${ALERT_STATUS[a.status].tone}">${ALERT_STATUS[a.status].label()}</span>${a.waSent ? `<span class="flex items-center gap-1">${ic("message-circle", "w-3.5 h-3.5 text-[#25D366]")}WA</span>` : ""}</div>
             <div class="mt-2 flex flex-wrap gap-1.5">
-              <button class="btn btn-outline btn-sm" data-aa="open" data-id="${a.id}">${L("Buka unit", "Open unit")}</button>
+              <button class="btn btn-outline btn-sm" data-aa="open" data-id="${a.id}">${L("Buka unit", "Open unit")}${ic("arrow-right", "w-3.5 h-3.5")}</button>
               ${a.type === "hopper" ? `<button class="btn btn-outline btn-sm" data-aa="kirim" data-id="${a.id}">${L("Jadwalkan isi", "Schedule refill")}</button>` : ""}
               ${a.status === "baru" ? `<button class="btn btn-ghost btn-sm" data-aa="handle" data-id="${a.id}">${L("Tandai ditangani", "Mark in progress")}</button>` : ""}
             </div></div></div></div>`).join("") || emptyState("circle-check", L("Tidak ada peringatan aktif.", "No active alerts."));
@@ -187,7 +187,7 @@ const PageMap = {
       this.markers[u.id] = m;
     }
     this.drawRoutes();
-    this.map.fitBounds(window.L.latLngBounds([...S.units.map((u) => [u.lat, u.lng]), [WAREHOUSE.lat, WAREHOUSE.lng]]).pad(0.15));
+    this.map.fitBounds(window.L.latLngBounds([...S.units.map((u) => [u.lat, u.lng]), [WAREHOUSE.lat, WAREHOUSE.lng]]).pad(0.15), { animate: false });
     $("#map-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { this.filter = b.dataset.v; this.tick(); } });
     $("#map-routes").addEventListener("change", (e) => { this.showRoutes = e.target.checked; this.drawRoutes(); });
     $("#map-list").addEventListener("click", (e) => { const b = e.target.closest("[data-unit]"); if (b) this.focus(b.dataset.unit); });
@@ -227,7 +227,7 @@ const PageMap = {
   focus(id) {
     const u = unitById(id); const m = this.markers[id]; if (!u || !m || !this.map) return;
     this.map.flyTo([u.lat, u.lng], 12, { duration: 0.6 });
-    setTimeout(() => m.openPopup(), 650);
+    setTimeout(() => { if (this.markers[id] === m) m.openPopup(); }, 650);
   },
   tick() {
     if (!this.map) return;
@@ -677,7 +677,7 @@ const PageSettings = {
         ${st.bands.map((b, i) => `<tr><td class="td pl-0 font-semibold">${L("Hari", "Day")} ${b.from}–${b.to}</td>${["idealMin", "idealMax", "safeMin", "safeMax"].map((k) => `<td class="td"><input type="number" step="0.5" class="field w-24 tnum" data-band="${i}" data-k="${k}" value="${b[k]}"></td>`).join("")}</tr>`).join("")}</tbody></table></div></section>
       <section class="xl:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-line">
         <div><h3 class="h-sec">${L("Data demo", "Demo data")}</h3><p class="text-[13.5px] text-faint">${L(`Pengaturan tersimpan di browser ini. Reset mengembalikan semua data simulasi ke awal (${hhmm(START_MIN)} WIB).`, `Settings are saved in this browser. Reset returns all simulated data to the start (${hhmm(START_MIN)} WIB).`)}</p></div>
-        <div class="flex gap-2"><button class="btn btn-outline" data-s="default">${ic("undo-2", "w-4 h-4")}${L("Kembalikan pengaturan awal", "Restore default settings")}</button><button class="btn btn-danger" data-s="reset">${ic("rotate-ccw", "w-4 h-4")}${L("Reset data demo", "Reset demo data")}</button></div></section></div>`);
+        <div class="flex flex-wrap gap-2"><button class="btn btn-outline" data-s="default">${ic("undo-2", "w-4 h-4")}${L("Kembalikan pengaturan awal", "Restore default settings")}</button><button class="btn btn-danger" data-s="reset">${ic("rotate-ccw", "w-4 h-4")}${L("Reset data demo", "Reset demo data")}</button></div></section></div>`);
     el.oninput = (e) => {
       const i = e.target;
       if (i.matches("[data-set]") && i.value !== "") { st[i.dataset.set] = +i.value; saveSettings(); this.saved(); }
@@ -756,7 +756,7 @@ function bindDoc() {
 function bindShell() {
   $("#bell-pop").addEventListener("click", (e) => { const b = e.target.closest("[data-alert]"); if (!b) return; const al = S.alerts.find((x) => x.id === +b.dataset.alert); al.read = true; closePops(); if (al.unit) openUnit(al.unit); emit("change"); });
   $("#backdrop").addEventListener("click", closeSidebar);
-  $("#sidebar").addEventListener("click", (e) => { if (e.target.closest("[data-nav]")) closeSidebar(); });
+  $("#sidebar").addEventListener("click", (e) => { if (e.target.closest("[data-nav], [data-nav-home]")) closeSidebar(); });
   const inp = $("#search"), res = $("#search-results");
   const doSearch = () => {
     const q = inp.value.trim().toLowerCase();
@@ -810,6 +810,5 @@ function boot() {
   on(onEngine);
   route();
   startLoop();
-  if (!localStorage.getItem("kalora-guide-seen")) setTimeout(() => openGuide(true), 400);
 }
 document.addEventListener("DOMContentLoaded", boot);

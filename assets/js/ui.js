@@ -24,17 +24,17 @@ function applyTheme() {
   const dark = UI.theme === "dark";
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.lang = LANG;
-  if (window.Chart) { Chart.defaults.color = CT().tick; Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.font.size = 12.5; }
+  if (window.Chart) { Chart.defaults.color = CT().tick; Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif'; Chart.defaults.font.size = 12.5; }
 }
 /** Warna grafik mengikuti tema aktif. */
 function CT() {
   const d = UI.theme === "dark";
   return {
-    tick: d ? "#A3AFC2" : "#5B677A", grid: d ? "#24314B" : "#EEF2F6", axis: d ? "#34445F" : "#CBD5E1",
+    tick: d ? "#A3AFC2" : "#66736E", grid: d ? "#24314B" : "#EAF0ED", axis: d ? "#34445F" : "#CBD5E1",
     tip: d ? "#26344F" : "#0F172A", cross: d ? "rgba(238,242,247,.3)" : "rgba(15,23,42,.25)",
-    temp: d ? "#FB923C" : "#EA580C", pointRing: d ? "#111A2E" : "#FFFFFF", line: d ? "#5EE38F" : "#0F5132",
+    temp: d ? "#FB923C" : "#EC691E", pointRing: d ? "#111A2E" : "#FFFFFF", line: d ? "#5EE38F" : "#0F5132",
     area: d ? "rgba(94,227,143,.12)" : "rgba(15,81,50,.08)", safe: d ? "#7C8BA3" : "#94A3B8",
-    ideal: d ? "rgba(34,197,94,.16)" : "rgba(22,163,74,.10)", bar: d ? "#22C55E" : "#16A34A",
+    ideal: d ? "rgba(34,197,94,.16)" : "rgba(31,163,106,.12)", bar: d ? "#22C55E" : "#16A34A",
     ups: d ? "rgba(245,158,11,.16)" : "rgba(245,158,11,.14)", upsTxt: d ? "#FCD34D" : "#92400E",
     cut: d ? "rgba(248,113,113,.16)" : "rgba(220,38,38,.10)", cutTxt: d ? "#FCA5A5" : "#991B1B",
     off: d ? "rgba(148,163,184,.14)" : "rgba(100,116,139,.12)", offTxt: d ? "#CBD5E1" : "#334155",
@@ -62,22 +62,19 @@ function renderShell() {
   $("#app").innerHTML = `
   <div class="flex h-dvh overflow-hidden">
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[256px] -translate-x-full lg:translate-x-0 lg:static bg-surface border-r border-line flex flex-col drawer-panel">
-      <div class="h-16 flex items-center gap-2.5 px-5 border-b border-line flex-none">
-        ${logoMark(30)}
-        <div class="leading-tight">
-          <div class="text-[20px] font-extrabold tracking-tight text-brand">Kalora</div>
-          <div class="text-[12px] font-semibold text-faint"><i>Heat-as-a-Service</i></div>
-        </div>
-      </div>
+      <a href="#/ringkasan" class="wordmark" data-nav-home>${logoMark(37)}Kalora</a>
       <nav class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="${L("Menu utama", "Main menu")}">
         ${NAV.map((n) => `
+          ${n.id === "ringkasan" ? `<div class="nav-label">${L("Pemantauan", "Monitoring")}</div>` : ""}
+          ${n.id === "logistik" ? `<div class="nav-label">${L("Operasional", "Operations")}</div>` : ""}
           <a href="#/${n.id}" class="nav-item" data-nav="${n.id}">
             ${ic(n.icon, "w-5 h-5")}<span class="flex-1">${n.label()}</span>
             <span data-badge="${n.id}" class="hidden"></span>
           </a>`).join("")}
       </nav>
+      <img class="landscape" src="assets/kandang.svg" alt="">
       <div class="p-4 border-t border-line flex-none">
-        <button class="btn btn-outline btn-sm w-full mt-3" data-action="guide">${ic("compass", "w-4 h-4")}${L("Panduan demo", "Demo guide")}</button>
+        <button class="btn btn-outline w-full" data-action="guide">${ic("compass", "w-4 h-4")}${L("Panduan demo", "Demo guide")}</button>
       </div>
     </aside>
     <div id="backdrop" class="fixed inset-0 z-30 bg-slate-950/50 hidden lg:hidden"></div>
@@ -85,25 +82,21 @@ function renderShell() {
     <div class="flex-1 min-w-0 flex flex-col">
       <header id="topbar" class="h-16 flex-none bg-surface border-b border-line flex items-center gap-2 sm:gap-3 px-3 sm:px-5">
         <button class="icon-btn lg:hidden" data-action="menu" aria-label="${L("Buka menu", "Open menu")}">${ic("menu", "w-5 h-5")}</button>
-        <div class="min-w-0 flex-1">
-          <h1 id="page-title" class="text-[17px] sm:text-[18px] font-bold text-ink truncate"></h1>
-          <p id="page-sub" class="hidden sm:block text-[13px] text-faint truncate"></p>
-        </div>
-        <div class="relative hidden md:block w-[230px] xl:w-[270px]">
+        <a href="#/ringkasan" class="wordmark compact">${logoMark(30)}Kalora</a>
+        <div class="relative search-box">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint">${ic("search", "w-4 h-4")}</span>
           <input id="search" class="field pl-9 pr-14" placeholder="${L("Cari unit, mitra, kota", "Search unit, partner, city")}" autocomplete="off">
           <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-faint border border-line rounded px-1.5">Ctrl K</kbd>
           <div id="search-results" class="hidden absolute z-50 mt-1.5 w-full card shadow-lg overflow-hidden"></div>
         </div>
-        <div class="hidden sm:flex items-center gap-1.5 rounded-lg bg-muted pl-1 pr-3 py-1">
+        <div class="sim-controls">
           <button class="icon-btn w-8 h-8 hover:bg-surface" data-action="toggle-run" aria-label="${L("Jeda atau lanjutkan simulasi", "Pause or resume simulation")}" id="run-btn"></button>
-          <div class="leading-tight">
+          <div class="sim-time">
             <div class="text-[14px] font-bold tnum text-ink" id="sim-clock"></div>
             <div class="text-[12px] font-semibold text-faint" id="sim-speed"></div>
           </div>
         </div>
         <div class="hidden sm:flex items-center gap-1">${prefControls()}</div>
-        <button class="btn btn-heat px-2.5 sm:px-3.5" data-action="scenario">${ic("flask-conical", "w-4 h-4")}<span class="hidden xl:inline">${L("Skenario demo", "Demo scenarios")}</span></button>
         <div class="relative">
           <button class="icon-btn relative" data-action="bell" aria-label="${L("Notifikasi", "Alerts")}">${ic("bell", "w-5 h-5")}<span id="bell-badge" class="hidden absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[12px] font-bold place-items-center ring-2 ring-surface"></span></button>
           <div id="bell-pop" class="hidden absolute right-0 z-50 mt-2 w-[380px] max-w-[calc(100vw-24px)] card shadow-xl overflow-hidden"></div>
@@ -122,8 +115,12 @@ function renderShell() {
           </div>
         </div>
       </header>
-      <div id="demo-banner" class="flex-none flex items-center gap-2 soft-amber t-amber border-b border-line px-4 py-2 text-[13px]">
-        ${ic("info", "w-4 h-4")}<span data-info-html="${esc(L("Ilustrasi konsep antarmuka dengan data simulasi, bukan data lapangan. Tekan <b>Skenario demo</b> untuk memicu kejadian.", "Interface concept with simulated data, not field data. Press <b>Demo scenarios</b> to trigger an event."))}">${L("Data simulasi", "Simulated data")}</span>
+      <div class="page-heading">
+        <div class="min-w-0 flex-1">
+          <h1 id="page-title" class="text-[17px] sm:text-[18px] font-bold text-ink truncate"></h1>
+          <p id="page-sub" class="hidden sm:block text-[13px] text-faint truncate"></p>
+        </div>
+        <button class="btn btn-heat px-2.5 sm:px-3.5" data-action="scenario" aria-label="${L("Skenario demo", "Demo scenarios")}">${ic("flask-conical", "w-4 h-4")}<span class="scenario-label">${L("Skenario demo", "Demo scenarios")}</span></button>
       </div>
       <main id="page" class="flex-1 overflow-y-auto"></main>
     </div>
@@ -135,7 +132,8 @@ function renderShell() {
 function updateChrome() {
   if (!$("#sim-clock")) return;
   $("#sim-clock").textContent = `${hhmm(S.now)} WIB`;
-  $("#sim-speed").textContent = S.running ? `${L("Simulasi", "Simulation")} ${S.settings.speed}×` : L("Dijeda", "Paused");
+  $(".sim-controls").classList.toggle("paused", !S.running);
+  $("#sim-speed").textContent = S.running ? `${L("Simulasi", "Simulation")} ${S.settings.speed}×` : L("Simulasi dijeda", "Simulation paused");
   $("#run-btn").innerHTML = S.running ? ic("pause", "w-4 h-4") : ic("play", "w-4 h-4");
   const unread = S.alerts.filter((a) => !a.read).length;
   const bb = $("#bell-badge");
@@ -211,7 +209,7 @@ const chartBands = {
       const x1 = Math.max(a.left, x.getPixelForValue(p.from)), x2 = Math.min(a.right, x.getPixelForValue(p.to ?? S.now));
       if (x2 <= x1) return;
       ctx.fillStyle = fill; ctx.fillRect(x1, a.top, x2 - x1, a.bottom - a.top);
-      if (x2 - x1 > 60) { ctx.fillStyle = txt; ctx.font = "600 12px Inter, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(label, x1 + 6, a.top + 6); }
+      if (x2 - x1 > 60) { ctx.fillStyle = txt; ctx.font = "600 12px DM Sans, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(label, x1 + 6, a.top + 6); }
     });
     draw(o.outages || [], c.ups, L("PLN padam · UPS", "Grid outage · UPS"), c.upsTxt);
     draw(o.cutoffs || [], c.cut, "Auto-cutoff CO", c.cutTxt);
@@ -298,7 +296,7 @@ function updateTempChart(ch) {
     ch.options.scales.y.ticks.stepSize = 1;
   }
   ch.options.scales.x.min = x0; ch.options.scales.x.max = S.now;
-  ch.options.scales.x.ticks.stepSize = range > 600 ? 120 : range > 180 ? 60 : 30;
+  ch.options.scales.x.ticks.stepSize = range > 600 ? 180 : range > 180 ? 60 : 30;
   const offline = [];
   let cur = null;
   for (const p of u.history) { if (p.offline && !cur) cur = { from: p.t, to: p.t }; else if (p.offline && cur) cur.to = p.t; else if (!p.offline && cur) { offline.push(cur); cur = null; } }
@@ -435,7 +433,7 @@ function renderDrawerBody() {
           `<div class="seg" data-k="mode"><button data-v="otomatis" aria-pressed="${u.mode === "otomatis"}">${L("Otomatis", "Automatic")}</button><button data-v="manual" aria-pressed="${u.mode === "manual"}">Manual</button></div>`,
           `<div class="mt-4 ${u.mode === "otomatis" ? "opacity-50 pointer-events-none" : ""}">
             <label class="label" for="sp">${L(`Target suhu (${it("setpoint")})`, "Target temperature (setpoint)")}: <span class="tnum text-ink" data-k="spv">${dec(u.setpoint)} °C</span></label>
-            <input id="sp" type="range" min="${b.safeMin}" max="${b.safeMax}" step="0.1" value="${u.setpoint}" class="w-full accent-[#EA580C]" data-k="sp">
+            <input id="sp" type="range" min="${b.safeMin}" max="${b.safeMax}" step="0.1" value="${u.setpoint}" class="w-full accent-[#EC691E]" data-k="sp">
             <div class="flex justify-between text-[13px] text-faint tnum"><span>${b.safeMin} °C</span><span>${L("ideal", "ideal")} ${b.idealMin}–${b.idealMax} °C</span><span>${b.safeMax} °C</span></div>
             <button class="btn btn-primary btn-sm mt-3" data-k="send">${ic("send", "w-4 h-4")}${L("Kirim ke perangkat", "Send to device")}</button>
           </div>`)}
@@ -612,7 +610,7 @@ function openScenarioModal() {
   });
 }
 
-function openGuide(first = false) {
+function openGuide() {
   const steps = [
     ["layout-dashboard", L("Ringkasan", "Overview"), L("Angka utama armada, grafik suhu per unit, dan tabel status. Klik baris tabel untuk detail dan kontrol jarak jauh.", "Fleet figures, live temperature chart per unit and a status table. Click a row for details and remote control."), "#/ringkasan"],
     ["flask-conical", L("Skenario demo", "Demo scenarios"), L(`Picu PLN padam, kebocoran CO, ${it("hopper")} menipis, atau perangkat ${it("offline")}, lalu lihat respons otomatisnya.`, "Trigger a grid outage, CO leak, low hopper or offline device and watch the automatic response."), "scenario"],
@@ -637,7 +635,6 @@ function openGuide(first = false) {
       if (b.dataset.go === "scenario") openScenarioModal(); else go(b.dataset.go);
     }),
   });
-  if (first) localStorage.setItem("kalora-guide-seen", "1");
 }
 
 function renderBellPop() {
